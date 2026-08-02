@@ -209,5 +209,18 @@ void main() {
         'SSI-Nr. 42',
       );
     });
+
+    test('labels a professional with SSI\'s own term', () {
+      // "SSI Professional" is what SSI calls the rank; the wire key
+      // `leaderNr` is not what a diver sees printed on their card.
+      expect(
+        const SsiBuddyCode(
+          memberId: '1000001',
+          leaderNumber: '900001',
+        ).professionalNumberLine,
+        'SSI Professional Nr. 900001',
+      );
+      expect(const SsiBuddyCode(memberId: '42').professionalNumberLine, isNull);
+    });
   });
 }
