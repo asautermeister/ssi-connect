@@ -47,8 +47,10 @@ Sicherheit (an OWASP entlang) und einmal auf Überflüssiges. **Nichts
 davon ist kritisch**, und vieles ist ausdrücklich in Ordnung: keine
 TLS-Overrides, kein Cleartext-Traffic, keine ATS-Ausnahme, der
 Cookie-Jar nur im Speicher, `Authorization`-Header nie im Log, nur die
-Kamera-Berechtigung, und alle sieben Ablagen ohne Ausnahme über
-`FlutterSecureStorage`.
+Kamera-Berechtigung, und jede Ablage ohne Ausnahme über
+`FlutterSecureStorage` – beim dritten Durchgang nachgezählt: vierzehn
+Schlüssel in neun Dateien, kein `SharedPreferences`, kein eigener
+Dateizugriff.
 
 Erledigt und deshalb hier nicht mehr aufgeführt: das fehlende Escaping
 der QR-Payloads, die Personendaten Dritter im API-Log, `allowBackup` und
@@ -73,6 +75,30 @@ Konsolen-Log, Tauchgangsnummern. Kein neuer Sicherheitsbefund:
 
 Gefunden und behoben: drei l10n-Strings, die mit dem Schlüssel-Bildschirm
 angelegt und nie benutzt wurden.
+
+**Dritter Durchgang am 23.12.2026**, nach dem Merge von #23. Neu dazu kam
+seither wenig – die Token-Schwärzung oben, der entfallene
+`Features`-Schalter – und die Prüfung fiel entsprechend ruhig aus. Zwei
+Dinge wurden trotzdem gemacht, beide mit Test:
+
+- **Der Query-String wird jetzt redigiert.** Der Punkt stand seit dem
+  ersten Durchgang hier und ist erledigt: `_fullUrl` schwärzt einen
+  Query-Wert, dessen Name verrät, dass er geheim ist, und lässt die Zeile
+  danach durch dieselbe textuelle Schwärzung laufen wie einen Rumpf. Grund,
+  es jetzt zu tun: Diese Zeile ist die einzige, die auch auf der
+  Debug-Konsole landet – Rumpfdaten tun das nie.
+- **Der Personal API Key wird überall geschwärzt, wo seine Form auftaucht.**
+  Er reist in einem Header, und Header werden nicht geloggt – aber ein
+  Schlüssel wiegt schwerer als ein Token: Er lebt bis zu ein Jahr und holt
+  sich jederzeit ein neues. Statt darauf zu bauen, dass kein Endpunkt ihn je
+  zurückschreibt, wird `GCDC_` plus vier Teile geschwärzt.
+
+Abhängigkeiten, geprüft gegen die Advisories auf pub.dev (nicht nur die
+Versionsnummern): **kein bekannter Treffer** betrifft eine eingesetzte
+Version. Die drei Pakete mit Advisories sind längst darüber hinaus – `dio`
+5.11.1 (behoben in 5.0.0), `archive` 4.5.2 (3.3.8), `http` 1.6.0 (0.13.3).
+Abrufbar unter `https://pub.dev/api/packages/<name>/advisories`; die
+OSV-Datenbank selbst ist aus diesem Container nicht erreichbar.
 
 ### Built-in Kotlin ist umgestellt
 
@@ -121,11 +147,25 @@ Drei Dinge, die beim nächsten Gradle-Ärger Zeit sparen:
   ein verschlüsseltes iTunes-Backup die Einträge nicht auf ein anderes
   Gerät tragen könnte. Kleine Verbesserung, aber **ungetestet auf iOS**
   nichts, was man an der Zugangsdaten-Ablage dreht.
-- **Der Query-String wird im Log nicht redigiert.** `_fullUrl` schreibt
-  Query-Werte wörtlich. Heute harmlos: dort stehen nur `clientId`,
-  `locale`, `service`, `activityType`, `limit`, `start` – Passwort und
-  Token reisen im Body. Es ist Vorsorge für den Tag, an dem ein Endpunkt
-  doch ein Token in die URL legt.
+### Abhängigkeiten: was offen ist, und warum
+
+Stand 23.12.2026. Keine davon ist eine Sicherheitslücke (siehe oben), es
+sind Versionssprünge, die eine Entscheidung brauchen:
+
+- **`flutter_secure_storage` 10.3.4 → 11.2.0 ist der riskanteste Sprung
+  im Projekt und gehört an ein echtes Gerät.** In v11 fällt der
+  deprecated `encryptedSharedPreferences`-Pfad raus. Die Frage, die vorher
+  beantwortet sein muss: Liest v11 die Einträge noch, die 10.x geschrieben
+  hat? Wenn nicht, ist nach dem Update jedes Konto abgemeldet und jeder
+  Tauchplatz weg – und zwar still, weil der Code ein leeres Ergebnis vom
+  „noch nie etwas gespeichert" nicht unterscheiden kann. Erst am
+  Testgerät mit vorhandenen Daten, nie blind im Release.
+- **`mobile_scanner` 7.4.2 → 7.5.1** hat Plattform-Code und hat genau
+  hier schon einmal den Build zerlegt. Nur zusammen mit einem Gerätebuild.
+- `file_picker` 12.3.0 → 13.6.3 ist ein Hauptversionssprung, ebenfalls mit
+  Plattform-Code.
+- Reines Dart und unkritisch: `flutter_map` 8.3.2 → 8.4.0, `provider`
+  6.1.5+1 → 6.1.6, `uuid` 4.6.0 → 4.7.0.
 
 ### Nicht mehr aufgerufener Code
 
@@ -142,11 +182,20 @@ eine Eigenschaft absichert, ist er der Grund für die Existenz. Bei
 hierher: es ist die halbe Verkabelung für den Fortschrittsbalken weiter
 unten und sollte dort verwendet statt hier entfernt werden.
 
+`AppColors.statusGood` und `statusWarning` werden nirgends benutzt – nur
+`statusCritical`. Sie bleiben trotzdem: Das ist kein toter Code, sondern
+ein Satz Design-Tokens mit einer Regel im Doc-Kommentar („nie Dekoration,
+immer neben Symbol oder Text"). Zwei von drei zu löschen heißt, dass die
+nächste Statusfarbe frei erfunden wird.
+
 Fehlalarme, damit der nächste Durchgang sie nicht erneut herleitet:
 `AccountColor`-Werte sind über `AccountColor.values` im Farbwähler
 erreichbar, `isSupported`/`shouldReload` sind Framework-Overrides von
 `LocalizationsDelegate`, und `debugPrint` ist Flutters eigene Funktion,
-die ein Suchmuster für eine Deklaration halten kann.
+die ein Suchmuster für eine Deklaration halten kann. Ein Scan, der
+Widget-Konstruktoren (`AlertDialog(`, `TileLayer(`) für Deklarationen
+hält, meldet rund zwanzig weitere – jeder davon war beim Nachsehen eine
+Benutzung, keine Deklaration.
 
 ### Drei fast identische Repositories
 
