@@ -111,15 +111,28 @@ class ApiLogInterceptor extends Interceptor {
     handler.next(err);
   }
 
+  /// The URL as one line, with anything secret in the query string gone.
+  ///
+  /// Nothing secret travels there today - `clientId`, `locale`, `service`,
+  /// `activityType`, `limit`, `start` - because password and token go in
+  /// the body. This is for the day an endpoint does put one in a URL, and
+  /// it matters more than the bodies do: this line is also the one that
+  /// goes to the console in a debug build, where no body ever does.
+  ///
+  /// Both scrubs that bodies get: by field name, which also catches the
+  /// short ones, and then textually, for a value that carries no name.
   String _fullUrl(RequestOptions options) {
     final query = options.queryParameters.isEmpty
         ? ''
-        : '?${options.queryParameters.entries.map((e) => '${e.key}=${e.value}').join('&')}';
-    return '${options.uri.origin}${options.uri.path}$query';
+        : '?${options.queryParameters.entries.map((e) => '${e.key}=${_isSecret(e.key) ? '***' : e.value}').join('&')}';
+    return _sanitizeString('${options.uri.origin}${options.uri.path}$query');
   }
 
   @visibleForTesting
   String? redactForTest(Object? body) => _redact(body);
+
+  @visibleForTesting
+  String urlForTest(RequestOptions options) => _fullUrl(options);
 
   String? _redact(Object? body) {
     if (body == null) return null;
@@ -151,6 +164,13 @@ class ApiLogInterceptor extends Interceptor {
     // A JWT with no name in front of it: the Personal API answers the key
     // exchange with the bare token as text, which the key scrub below misses.
     var result = value.replaceAll(RegExp(r'eyJ[\w-]+\.[\w-]+\.[\w-]+'), '***');
+    // The Personal API key has no name in front of it either. It is sent in
+    // a header, and headers are never logged - but a key is worth more than
+    // a token: it lives up to a year and buys a new token whenever it likes.
+    // So the one shape it has is scrubbed wherever it turns up, rather than
+    // trusting that no endpoint ever echoes it back. `GCDC_` and four
+    // dot-separated parts, as [GarminPersonalKey.tryParse] requires.
+    result = result.replaceAll(RegExp(r'GCDC_[\w-]+(?:\.[\w-]+){3}'), '***');
     for (final key in _secretKeys) {
       if (key.length < _minTextScrubKeyLength) continue;
       result = result.replaceAllMapped(
