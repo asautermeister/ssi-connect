@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ssi_connect/debug/api_log_interceptor.dart';
 
@@ -39,6 +40,18 @@ void main() {
 
       expect(redact(jwt), isNot(contains('eyJ')));
       expect(redact('Bearer $jwt'), 'Bearer ***');
+    });
+
+    test('removes a Personal API key wherever it turns up', () {
+      // Sent in a header the log never records - but a key is worth more
+      // than a token: it lives up to a year and fetches new tokens at will.
+      const key = 'GCDC_aaaa-bbbb.cccc.dddd.eeee';
+
+      expect(redact(key), isNot(contains('GCDC_')));
+      expect(redact({'detail': 'invalid key $key'}), contains('***'));
+      // A number that happens to be near it is still readable: the scrub
+      // ends with the key, it does not run on.
+      expect(redact('$key refused, retry in 30'), contains('30'));
     });
 
     test('removes the MFA code', () {
@@ -149,6 +162,44 @@ void main() {
       // anyone, which is exactly what diagnosing needs.
       expect(text, contains('ownerId'));
       expect(text, contains('2600'));
+    });
+
+    test('the query string is redacted like a body', () {
+      // The URL line is the one that also reaches the console in a debug
+      // build, where no body does. Nothing secret travels in a query today
+      // - this is for the day an endpoint puts a token in a URL.
+      final url = interceptor.urlForTest(
+        RequestOptions(
+          baseUrl: 'https://connectapi.garmin.com',
+          path: '/activitylist-service/activities',
+          queryParameters: {
+            'limit': 20,
+            'activityType': 'diving',
+            'token': 'rt-secret',
+            'email': 'diver@example.com',
+          },
+        ),
+      );
+
+      expect(url, isNot(contains('rt-secret')));
+      expect(url, isNot(contains('diver@example.com')));
+      // What the line exists for stays readable.
+      expect(url, contains('/activitylist-service/activities'));
+      expect(url, contains('limit=20'));
+      expect(url, contains('activityType=diving'));
+    });
+
+    test('a bare token in a URL is redacted even unnamed', () {
+      final url = interceptor.urlForTest(
+        RequestOptions(
+          baseUrl: 'https://connectapi.garmin.com',
+          path: '/oauth-service/oauth/exchange',
+          queryParameters: {'ticket': 'eyJhbGciOiJSUzI1NiJ9.eyJhIjoiYiJ9.sig'},
+        ),
+      );
+
+      expect(url, isNot(contains('eyJ')));
+      expect(url, contains('/oauth-service/oauth/exchange'));
     });
 
     test('dive values are not mistaken for personal data', () {
