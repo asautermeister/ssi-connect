@@ -1,13 +1,23 @@
-// Draws the launcher icon and writes the three PNGs `flutter_launcher_icons`
-// consumes. Kept in the repo so the icon can be adjusted by editing shapes
-// here rather than by editing pixels somewhere else.
+// Composes the launcher icon from `assets/icon/motif.png` and writes the
+// three PNGs `flutter_launcher_icons` consumes.
 //
 //   flutter test tool/generate_launcher_icons.dart
 //   dart run flutter_launcher_icons
 //
 // It is a test file only because drawing needs Flutter's canvas; it asserts
 // nothing beyond the files being written.
+//
+// The art used to be drawn here in shapes. It no longer is: the motif is
+// a drawing, and redrawing it from beziers produced something close but
+// never it. What is kept here instead is everything the two platforms
+// demand of it - the size, the position, the safe zone, the tint - so the
+// drawing itself stays the only thing that has to be art.
+//
+// `motif.png` is that drawing with the page it came on removed: white art
+// on transparency, trimmed to the ink, with the flat colour thresholded so
+// no JPEG fringe survives along an edge.
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -17,50 +27,61 @@ import 'package:flutter_test/flutter_test.dart';
 /// central circle of diameter 72 (66%) is guaranteed to survive whatever
 /// mask a launcher applies.
 const _canvas = 108.0;
+const _safeDiameter = 72.0;
 
 /// Rendered size. 1024 is what the iOS App Store asset needs; every
 /// Android density is downscaled from it.
 const _pixels = 1024;
 
-const _background = Color(0xFFE3F0EE);
-const _ink = Color(0xFF00494B);
-const _inkSoft = Color(0xFF7FBDB6);
+/// The teal the drawing came with. Within a shade of the app's own deep
+/// teal (`AppColors` darkens its accent to 0xFF00494B) and kept as drawn,
+/// because the drawing is the reference.
+const _background = Color(0xFF014B54);
 
-/// The dive profile: surface, descent, bottom time, safety stop, ascent.
+/// How much of the 108 canvas the motif spans on the full-bleed icon.
 ///
-/// The safety stop is the load-bearing detail - without that step the
-/// outline is symmetrical and reads as a cup rather than as a dive.
-///
-/// The profile stays inside the guaranteed circle; the surface line
-/// deliberately runs past it, so a round mask crops it into a waterline
-/// spanning the whole icon instead of leaving it floating.
-void _paintArt(Canvas canvas, {required Color ink, required Color inkSoft}) {
-  canvas.drawRRect(
-    RRect.fromLTRBR(14, 26, 94, 33, const Radius.circular(4)),
-    Paint()..color = inkSoft,
+/// iOS and pre-adaptive Android mask with a squircle that keeps almost
+/// everything, so here the motif sits as the drawing has it.
+const _fullBleedSpan = 70.0;
+
+Future<ui.Image> _motif() async {
+  final buffer = await ui.ImmutableBuffer.fromUint8List(
+    File('assets/icon/motif.png').readAsBytesSync(),
   );
+  final codec = await ui.instantiateImageCodecWithSize(buffer);
+  return (await codec.getNextFrame()).image;
+}
 
-  canvas.drawPath(
-    Path()
-      ..moveTo(24, 40)
-      ..lineTo(36, 76)
-      ..lineTo(66, 76)
-      ..lineTo(74, 56)
-      ..lineTo(84, 56),
+/// Draws [motif] centred, [span] units wide on the 108 canvas, tinted.
+void _paintArt(
+  Canvas canvas,
+  ui.Image motif, {
+  required double span,
+  required Color ink,
+}) {
+  final height = span * motif.height / motif.width;
+  canvas.drawImageRect(
+    motif,
+    Rect.fromLTWH(0, 0, motif.width.toDouble(), motif.height.toDouble()),
+    Rect.fromCenter(
+      center: const Offset(_canvas / 2, _canvas / 2),
+      width: span,
+      height: height,
+    ),
     Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round,
+      ..filterQuality = FilterQuality.high
+      // The motif is white; this is what makes the monochrome layer black
+      // without a second drawing of it.
+      ..colorFilter = ColorFilter.mode(ink, BlendMode.srcIn),
   );
 }
 
 Future<void> _write(
-  String path, {
+  String path,
+  ui.Image motif, {
   required bool withBackground,
+  required double span,
   required Color ink,
-  required Color inkSoft,
 }) async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
@@ -71,7 +92,7 @@ Future<void> _write(
       Paint()..color = _background,
     );
   }
-  _paintArt(canvas, ink: ink, inkSoft: inkSoft);
+  _paintArt(canvas, motif, span: span, ink: ink);
 
   final image = await recorder.endRecording().toImage(_pixels, _pixels);
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -83,31 +104,55 @@ Future<void> _write(
 void main() {
   testWidgets('write launcher icon assets', (tester) async {
     await tester.runAsync(() async {
-      // Full bleed, for iOS and pre-adaptive Android.
+      final motif = await _motif();
+
+      // What fits inside the guaranteed circle is not the motif's width
+      // but its diagonal: its corners are where the three finder patterns
+      // sit, and a round mask would take them off. Hence the shrink - the
+      // price of keeping the whole drawing on every launcher.
+      final diagonal = _diagonalSpan(
+        motif.width.toDouble(),
+        motif.height.toDouble(),
+      );
+      final safeSpan = _safeDiameter * 0.96 / diagonal;
+
+      // Full bleed, for iOS and pre-adaptive Android. No rounded corners
+      // of its own: both platforms apply their own mask, and a shape that
+      // brings one along gets rounded twice, with dark slivers left in the
+      // corners.
       await _write(
         'assets/icon/icon.png',
+        motif,
         withBackground: true,
-        ink: _ink,
-        inkSoft: _inkSoft,
+        span: _fullBleedSpan,
+        ink: Colors.white,
       );
       // Adaptive foreground: art only, on the same 108 canvas, so it must
       // be configured with an inset of 0.
       await _write(
         'assets/icon/icon_foreground.png',
+        motif,
         withBackground: false,
-        ink: _ink,
-        inkSoft: _inkSoft,
+        span: safeSpan,
+        ink: Colors.white,
       );
-      // Themed icons (Android 13+): one flat shape the system tints. The
-      // softer tone has to collapse into the main one without the drawing
-      // falling apart - here it does, because line and profile never
-      // touch.
+      // Themed icons (Android 13+): one flat shape the system tints.
+      // Nothing is lost by flattening it - the drawing is one colour
+      // anyway, and no two shapes touch.
       await _write(
         'assets/icon/icon_monochrome.png',
+        motif,
         withBackground: false,
+        span: safeSpan,
         ink: const Color(0xFF000000),
-        inkSoft: const Color(0xFF000000),
       );
     });
   });
+}
+
+/// The motif's diagonal, in units of its width - what has to fit inside
+/// the circle for nothing to be clipped.
+double _diagonalSpan(double width, double height) {
+  final ratio = height / width;
+  return math.sqrt(1 + ratio * ratio);
 }
