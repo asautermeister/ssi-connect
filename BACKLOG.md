@@ -134,11 +134,11 @@ Der Scan auf nicht mehr aufgerufenen Code meldete 41 Kandidaten – jeder
 einzeln nachgesehen, jeder eine lokale Variable, ein Mixin-Member oder
 ein schon dokumentierter Fall. Nichts gelöscht.
 
-**Offen, weil es eine Entscheidung braucht:** Der README-Kopf zeigt noch
-das alte Logo – Taucher über aufgeschlagenem Logbuch – während das
-App-Icon seit 1.3.5 die QR-Welle ist. Zwei Logos für dieselbe App. Ein
-neues Hero-Bild aus dem jetzigen Motiv zu bauen ist Handarbeit und eine
-Gestaltungsfrage, keine Aufräumarbeit.
+Im selben Zug erledigt: Der README-Kopf zeigte noch das alte Logo –
+Taucher über aufgeschlagenem Logbuch –, während das App-Icon seit 1.3.5
+die QR-Welle ist. Beides kommt jetzt aus `assets/icon/motif.png`, gezeichnet
+von `tool/generate_branding.dart`. Dazu eine Ablauf-Grafik, die zeigt, wie
+wenig der Kette Garmin-Uhr → SSI-App überhaupt diese App ist.
 
 ### Built-in Kotlin ist umgestellt
 
