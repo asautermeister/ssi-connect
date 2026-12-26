@@ -1,6 +1,6 @@
 # SSI Connect
 
-![SSI Connect Logo](assets/branding/logo-hero.png)
+![SSI Connect – Tauchgänge von der Garmin-Uhr ins SSI-Logbuch](assets/branding/logo-hero.png)
 
 Flutter-App (Android/iOS, für Tablet-Nutzung gedacht), die Tauchgänge einer Garmin-Uhr
 in die offizielle [SSI-App](https://play.google.com/store/apps/details?id=com.divessi.ssi)
@@ -13,6 +13,11 @@ Garmin und SSI haben aber keine offizielle Schnittstelle mehr zueinander. SSI Co
 diese Lücke: Tauchgänge werden von Garmin geladen (oder per FIT-Datei importiert), übersichtlich
 aufgelistet, und lassen sich mit einem Tastendruck als QR-Code anzeigen, den man mit der
 Kamera der SSI-App scannt.
+
+![Garmin-Uhr → Garmin Connect → SSI Connect → SSI-App](assets/branding/flow.png)
+
+Der QR-Code ist dabei kein eigenes Format, sondern genau der, den SSIs eigener Scanner beim
+Anlegen eines Tauchgangs erwartet – rekonstruiert aus echten Mitschnitten, nicht geraten.
 
 ## Funktionsumfang
 
@@ -175,6 +180,18 @@ flutter analyze     # Statische Codeprüfung
 flutter test         # Unit-Tests
 flutter run          # App bauen + starten
 ```
+
+Die Bilder in diesem README und das App-Icon sind erzeugt, nicht exportiert – wer sie ändern
+will, ändert den Code, der sie zeichnet, und lässt ihn neu laufen:
+
+```
+flutter test tool/generate_branding.dart        # Kopfbild und Ablauf-Grafik
+flutter test tool/generate_launcher_icons.dart  # die drei Icon-Ebenen
+dart run flutter_launcher_icons                 # daraus alle Plattform-Größen
+```
+
+Keines davon landet in der App: `flutter: assets:` in der `pubspec.yaml` ist leer, und
+`test/pubspec_assets_test.dart` hält es so.
 
 ## Lizenz
 
