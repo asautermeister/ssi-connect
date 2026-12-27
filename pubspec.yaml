@@ -90,8 +90,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  assets:
-    - assets/branding/logo-hero.png
+  # No assets. The two image folders in the repo are both build-time only:
+  # assets/branding/logo-hero.png is the README's header on GitHub, and
+  # assets/icon/ feeds `flutter_launcher_icons`, which copies what it needs
+  # into the platform folders. Listing either here would carry it into every
+  # APK and IPA for nothing - the app loads no image at runtime, which
+  # `test/pubspec_assets_test.dart` keeps true.
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -100,6 +100,46 @@ Version. Die drei Pakete mit Advisories sind längst darüber hinaus – `dio`
 Abrufbar unter `https://pub.dev/api/packages/<name>/advisories`; die
 OSV-Datenbank selbst ist aus diesem Container nicht erreichbar.
 
+**Vierter Durchgang am 26.12.2026**, nach dem Merge von #25. Dazugekommen
+war seither nur das Icon und die Versionsnummer – kein Zeilchen in `lib`.
+Der Durchgang ging deshalb nicht noch einmal über das Neue, sondern über
+die Invarianten, und fand zwei Dinge:
+
+- **`site:` ging ungeschützt in den QR-Payload.** Es war das einzige
+  Feld mit einem String-Wert ohne `ssiPayloadValue()`. Harmlos, solange
+  jede Quelle Ziffern liefert – `_idOf` in `SsiApiClient` und
+  `DiveSite.parseSiteId` verlangen beide `^\d+$` –, aber das sind zwei
+  Prüfungen in zwei anderen Dateien, und der Payload-Bauer würde eine
+  dritte Quelle ohne Prüfung nicht bemerken. Genau so eine Quelle steht
+  weiter unten auf der Liste: Beim Teilen von Tauchplätzen baut ein
+  gescannter Code einen `DiveSite` aus fremdem Text. Jetzt escaped, mit
+  Test in der Gruppe `SsiQrPayloadBuilder injection`.
+- **`assets/branding/logo-hero.png` wurde in jedes Build kopiert, ohne
+  je geladen zu werden.** Es ist der Kopf des README und wird von GitHub
+  gelesen, nicht von der App; 54 KB in jedem APK und IPA seit a7b5ebd.
+  Der Eintrag unter `flutter: assets:` ist weg, die Datei bleibt.
+  `test/pubspec_assets_test.dart` prüft beide Richtungen: nichts
+  Deklariertes, das `lib` nicht nennt, und nichts aus `lib` Geladenes,
+  das nicht deklariert ist. Das Icon-Verzeichnis war nie betroffen –
+  `flutter_launcher_icons` schreibt zur Generierzeit in die
+  Plattformordner, `assets/icon/motif.png` reist also nicht mit.
+
+Geprüft und unverändert in Ordnung: vierzehn Schlüssel über
+`FlutterSecureStorage` in neun Dateien, kein `SharedPreferences`, kein
+`path_provider`, kein eigener Dateizugriff, kein `print`. Von 293
+l10n-Strings ist keiner ungenutzt (die zwei Treffer eines Scans sind
+`isSupported`/`shouldReload`, siehe unten). Advisories erneut abgefragt:
+dieselben drei Pakete, dieselben Fixversionen, keine neue seit dem 23.12.
+Der Scan auf nicht mehr aufgerufenen Code meldete 41 Kandidaten – jeder
+einzeln nachgesehen, jeder eine lokale Variable, ein Mixin-Member oder
+ein schon dokumentierter Fall. Nichts gelöscht.
+
+Im selben Zug erledigt: Der README-Kopf zeigte noch das alte Logo –
+Taucher über aufgeschlagenem Logbuch –, während das App-Icon seit 1.3.5
+die QR-Welle ist. Beides kommt jetzt aus `assets/icon/motif.png`, gezeichnet
+von `tool/generate_branding.dart`. Dazu eine Ablauf-Grafik, die zeigt, wie
+wenig der Kette Garmin-Uhr → SSI-App überhaupt diese App ist.
+
 ### Built-in Kotlin ist umgestellt
 
 Erledigt: Flutter 3.47.8, `android.builtInKotlin=true` und
