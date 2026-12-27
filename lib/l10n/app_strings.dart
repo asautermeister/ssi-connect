@@ -308,7 +308,7 @@ abstract class AppStrings {
   String get torch;
   String get switchCamera;
   String get scanHintMember;
-  String get scanHintMemberOrCentre;
+  String get scanHintMemberCentreOrSite;
   String get cameraDenied;
   String get cameraFailed;
 
@@ -386,6 +386,21 @@ abstract class AppStrings {
   // ------------------------------------------------------------- FIT import
   String filePickFailed(String error);
   String fileReadFailed(String error);
+  String fileSaveFailed(String error);
+
+  // Sharing dive sites: one by QR code, the whole list as a file.
+  String get siteQrHint;
+  String siteAlreadyKnown(String name);
+  String get siteExportAction;
+  String get siteImportAction;
+  String get siteExportTitle;
+  String siteExportWarning(int count);
+  String get siteExportConfirm;
+  String get siteExportEmpty;
+  String siteExportDone(int count);
+  String get siteImportNotOurFile;
+  String siteImportDone(int added, int total);
+  String siteImportDoneWithSkipped(int added, int total, int skipped);
 
   // ---------------------------------------------------------------- domain
 

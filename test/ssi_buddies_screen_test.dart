@@ -560,5 +560,101 @@ void main() {
       expect(find.textContaining('SSI-Abgleich'), findsNothing);
       expect(find.text('Erneut anmelden'), findsNothing);
     });
+
+    group('sharing a dive site', () {
+      testWidgets('tapping a site shows its code', (tester) async {
+        await _pump(
+          tester,
+          const [],
+          sites: [
+            _site(
+              'Blue Hole',
+              id: '303948',
+              region: 'Gozo',
+              latitude: 36.0166,
+              longitude: 14.2798,
+            ),
+          ],
+        );
+
+        await tester.tap(find.text('Blue Hole'));
+        await tester.pumpAndSettle();
+
+        final screen = tester.widget<QrDisplayScreen>(
+          find.byType(QrDisplayScreen),
+        );
+        expect(screen.title, 'Blue Hole');
+        expect(
+          screen.payload,
+          'divesite;303948;name:Blue Hole;lat:36.0166;lon:14.2798;region:Gozo',
+        );
+        // The hint has to say this is not an SSI code, or the first thing
+        // anybody tries is the SSI app's own scanner.
+        expect(screen.hint, contains('SSI-App'));
+      });
+
+      testWidgets('the card says a tap shows a code', (tester) async {
+        await _pump(tester, const [], sites: [_site('Blue Hole')]);
+        expect(find.byIcon(Icons.qr_code_2), findsOneWidget);
+      });
+
+      testWidgets('both file actions are offered', (tester) async {
+        await _pump(tester, const [], sites: [_site('Blue Hole')]);
+
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Tauchplätze exportieren'), findsOneWidget);
+        expect(find.text('Tauchplätze importieren'), findsOneWidget);
+      });
+
+      testWidgets('the export warns what the file holds before writing it', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          const [],
+          sites: [
+            _site('Blue Hole'),
+            _site('Ras il-Hobz', id: '2'),
+          ],
+        );
+
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tauchplätze exportieren'));
+        await tester.pumpAndSettle();
+
+        // A file stays around and lands in backups, which a QR code does
+        // not - so the number of sites and what is in them is said before
+        // the system's save dialog opens, not after.
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.textContaining('alle 2 Tauchplätze'), findsOneWidget);
+        expect(find.textContaining('wo du tauchst'), findsOneWidget);
+
+        // Backing out writes nothing - and must not reach the file picker,
+        // which has no implementation in a widget test.
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+      });
+
+      testWidgets('an empty list says so instead of offering a file', (
+        tester,
+      ) async {
+        await _pump(tester, const []);
+
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tauchplätze exportieren'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(
+          find.text('Es gibt noch keine Tauchplätze zum Export.'),
+          findsOneWidget,
+        );
+      });
+    });
   });
 }

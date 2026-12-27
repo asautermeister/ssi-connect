@@ -541,9 +541,9 @@ class AppStringsEn extends AppStrings {
   String get scanHintMember =>
       'Open "Your QR code" in the SSI app and point the camera at it.';
   @override
-  String get scanHintMemberOrCentre =>
-      'Hold a buddy\'s QR code ("Your QR code" in the SSI app) or a dive '
-      "centre's code in front of the camera.";
+  String get scanHintMemberCentreOrSite =>
+      'Hold a buddy\'s QR code ("Your QR code" in the SSI app), a dive '
+      "centre's code or a shared dive site in front of the camera.";
   @override
   String get cameraDenied =>
       'No camera access. Allow it for SSI Connect in the system settings – '
@@ -714,6 +714,45 @@ class AppStringsEn extends AppStrings {
   String filePickFailed(String error) => 'Picking the file failed: $error';
   @override
   String fileReadFailed(String error) => 'The file could not be read: $error';
+  @override
+  String fileSaveFailed(String error) => 'The file could not be saved: $error';
+
+  @override
+  String get siteQrHint =>
+      'On the other device, tap "Scan code" and point its camera at this '
+      'one. This is a code of this app - the SSI app cannot read it.';
+  @override
+  String siteAlreadyKnown(String name) =>
+      '"$name" is already known here - the name on this device stays.';
+  @override
+  String get siteExportAction => 'Export dive sites';
+  @override
+  String get siteImportAction => 'Import dive sites';
+  @override
+  String get siteExportTitle => 'Export dive sites';
+  @override
+  String siteExportWarning(int count) =>
+      'The file holds all $count dive sites with their names, SSI numbers '
+      'and coordinates - where you dive, in other words. Unlike a QR code '
+      'it stays around, and easily ends up in a cloud backup.';
+  @override
+  String get siteExportConfirm => 'Save';
+  @override
+  String get siteExportEmpty => 'There are no dive sites to export yet.';
+  @override
+  String siteExportDone(int count) =>
+      count == 1 ? '1 dive site saved.' : '$count dive sites saved.';
+  @override
+  String get siteImportNotOurFile =>
+      'That is not a dive site file from this app.';
+  @override
+  String siteImportDone(int added, int total) => added == 0
+      ? 'All $total dive sites were already known.'
+      : '$added of $total dive sites added.';
+  @override
+  String siteImportDoneWithSkipped(int added, int total, int skipped) =>
+      '$added of $total dive sites added. $skipped line(s) could not be read '
+      'and were skipped.';
 
   @override
   String get diveTypeApnea => 'Freediving';

@@ -560,9 +560,9 @@ class AppStringsDe extends AppStrings {
   String get scanHintMember =>
       'In der SSI-App „Dein QR-Code" öffnen und die Kamera darauf richten.';
   @override
-  String get scanHintMemberOrCentre =>
-      'Den QR-Code eines Buddys („Dein QR-Code" in der SSI-App) oder einer '
-      'Tauchbasis in die Kamera halten.';
+  String get scanHintMemberCentreOrSite =>
+      'Den QR-Code eines Buddys („Dein QR-Code" in der SSI-App), einer '
+      'Tauchbasis oder eines geteilten Tauchplatzes in die Kamera halten.';
   @override
   String get cameraDenied =>
       'Kein Kamerazugriff. Bitte in den Systemeinstellungen für SSI Connect '
@@ -738,6 +738,48 @@ class AppStringsDe extends AppStrings {
   @override
   String fileReadFailed(String error) =>
       'Datei konnte nicht gelesen werden: $error';
+  @override
+  String fileSaveFailed(String error) =>
+      'Datei konnte nicht gespeichert werden: $error';
+
+  @override
+  String get siteQrHint =>
+      'Auf dem anderen Gerät „Code scannen" antippen und die Kamera auf '
+      'diesen Code richten. Das ist ein Code dieser App – die SSI-App '
+      'kann ihn nicht lesen.';
+  @override
+  String siteAlreadyKnown(String name) =>
+      '„$name" ist hier schon bekannt – der Name auf diesem Gerät bleibt.';
+  @override
+  String get siteExportAction => 'Tauchplätze exportieren';
+  @override
+  String get siteImportAction => 'Tauchplätze importieren';
+  @override
+  String get siteExportTitle => 'Tauchplätze exportieren';
+  @override
+  String siteExportWarning(int count) =>
+      'Die Datei enthält alle $count Tauchplätze mit Namen, SSI-Nummer und '
+      'Koordinaten – also, wo du tauchst. Anders als ein QR-Code bleibt sie '
+      'liegen und landet leicht in einer Cloud-Sicherung.';
+  @override
+  String get siteExportConfirm => 'Speichern';
+  @override
+  String get siteExportEmpty => 'Es gibt noch keine Tauchplätze zum Export.';
+  @override
+  String siteExportDone(int count) => count == 1
+      ? '1 Tauchplatz gespeichert.'
+      : '$count Tauchplätze gespeichert.';
+  @override
+  String get siteImportNotOurFile =>
+      'Das ist keine Tauchplatz-Datei dieser App.';
+  @override
+  String siteImportDone(int added, int total) => added == 0
+      ? 'Alle $total Tauchplätze waren schon bekannt.'
+      : '$added von $total Tauchplätzen übernommen.';
+  @override
+  String siteImportDoneWithSkipped(int added, int total, int skipped) =>
+      '$added von $total Tauchplätzen übernommen. $skipped Zeile(n) waren '
+      'unlesbar und wurden übersprungen.';
 
   @override
   String get diveTypeApnea => 'Apnoe';
