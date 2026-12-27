@@ -3,6 +3,7 @@ import 'package:ssi_connect/l10n/app_strings_de.dart';
 import 'package:ssi_connect/models/dive.dart';
 import 'package:ssi_connect/models/dive_type.dart';
 import 'package:ssi_connect/models/water_type.dart';
+import 'package:ssi_connect/ssi/dive_site.dart';
 import 'package:ssi_connect/ssi/ssi_buddy_code.dart';
 import 'package:ssi_connect/ssi/ssi_qr_payload_builder.dart';
 
@@ -395,6 +396,31 @@ void main() {
       );
 
       expect(payload, contains('user_lastname:Sautermeister,deco:1'));
+      expect(payload, isNot(contains(';deco:1')));
+    });
+
+    test('a dive site id cannot add fields to the dive payload', () {
+      // Every id that reaches the builder today is digits - `_idOf` in
+      // SsiApiClient and DiveSite.parseSiteId both insist on it. That is
+      // two validators in two other files, and the builder is where a
+      // third source without one would show up: sharing dive sites by QR
+      // means a scanned payload builds a DiveSite from foreign input.
+      final payload = SsiQrPayloadBuilder.build(
+        strings: _s,
+        _dive(
+          dateTime: DateTime(2025, 11, 7, 10, 50),
+          maxDepthMeters: 28.0,
+          duration: const Duration(minutes: 54),
+        ),
+        site: const DiveSite(
+          siteId: '303948;deco:1',
+          name: 'Blue Hole',
+          latitude: 36.0166,
+          longitude: 14.2798,
+        ),
+      );
+
+      expect(payload, contains('site:303948,deco:1'));
       expect(payload, isNot(contains(';deco:1')));
     });
   });

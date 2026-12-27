@@ -194,7 +194,15 @@ class SsiQrPayloadBuilder {
     // Where SSI's own export puts it - between the measurements and the
     // `var_*` codes. Order doesn't matter to the parser, but matching the
     // real thing keeps the two comparable by eye.
-    if (site != null) fields.add('site:${site.siteId}');
+    //
+    // Escaped like the names below, although every id reaching here is
+    // digits already: `_idOf` in [SsiApiClient] and [DiveSite.parseSiteId]
+    // both require `^\d+$`. That is two validators in two other files, and
+    // nothing here would notice if a third source appeared without one -
+    // sharing dive sites by QR, next on the list, is exactly such a source.
+    // For digits the escape is a no-op, so it costs nothing to not depend
+    // on them.
+    if (site != null) fields.add('site:${ssiPayloadValue(site.siteId)}');
 
     fields.add('var_divetype_id:$_diveSubTypeFunDive');
 
