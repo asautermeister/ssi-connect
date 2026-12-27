@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../ssi/dive_site.dart';
 import '../ssi/ssi_buddy_code.dart';
 import '../ssi/ssi_center_code.dart';
 import 'theme/app_theme.dart';
@@ -116,13 +117,19 @@ class SsiScanScreen extends StatelessWidget {
   }
 }
 
-/// Reads either kind of SSI code and pops with whatever it turned out to
-/// be: a member ([SsiBuddyCode]) or a dive centre ([SsiCenterCode]).
+/// Reads any of the three codes this list holds and pops with whatever it
+/// turned out to be: a member ([SsiBuddyCode]), a dive centre
+/// ([SsiCenterCode]) or a dive site ([DiveSite]).
 ///
-/// One scanner for both, because the two look identical to the person
+/// One scanner for all three, because they look identical to the person
 /// holding the camera - the marker inside decides. Asking beforehand which
 /// kind is about to be scanned would only be a question the code itself
 /// already answers.
+///
+/// The order is the order the markers can be told apart in, and each parser
+/// returns null for anything that is not its own: `buddy`, `center`,
+/// `divesite`. Only the last is this app's own invention - see
+/// [DiveSite.sharePayload].
 class SsiCodeScanScreen extends StatelessWidget {
   const SsiCodeScanScreen({super.key});
 
@@ -130,9 +137,12 @@ class SsiCodeScanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return QrScanScreen<Object>(
-      parse: (raw) => SsiBuddyCode.tryParse(raw) ?? SsiCenterCode.tryParse(raw),
+      parse: (raw) =>
+          SsiBuddyCode.tryParse(raw) ??
+          SsiCenterCode.tryParse(raw) ??
+          DiveSite.tryParsePayload(raw),
       title: s.scanSsiQr,
-      hint: s.scanHintMemberOrCentre,
+      hint: s.scanHintMemberCentreOrSite,
     );
   }
 }

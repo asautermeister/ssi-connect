@@ -88,10 +88,19 @@ Anlegen eines Tauchgangs erwartet – rekonstruiert aus echten Mitschnitten, nic
   einem „Erneut anmelden“; der häufigste Fall ist ein abgelaufener SSI-Token, und mit ihm
   verschwinden die automatischen Haken. Jeder Eintrag lässt sich wieder
   als QR-Code anzeigen, damit ein anderes Gerät ihn einlesen kann; der Scanner erkennt selbst,
-  ob ein Buddy- oder ein Basis-Code vor der Kamera ist. Aus dem Logbuch übernommen wird nur,
+  ob ein Buddy-, ein Basis- oder ein Tauchplatz-Code vor der Kamera ist. Aus dem Logbuch übernommen wird nur,
   was auch in einem gescannten Buddy-QR-Code steht – Nummer, Name, E-Mail, SSI Professional
   Nr.; Geburtsdatum, Wohnort, Telefonnummer und Foto stehen zwar in der Antwort, werden aber
   verworfen. Wer hier schon einen Account hat, landet nicht zusätzlich als Buddy in der Liste
+- **Tauchplätze teilen**, für die zwei Fälle, in denen sie sonst verloren sind: ein zweites
+  Familien-Tablet **ohne** SSI-Anmeldung, das seine Plätze von nirgends herbekommt, und ein
+  von Hand eingetragener Platz, der nach einem Neuaufsetzen nirgends mehr steht – er war nie
+  in einem Logbuch. Ein einzelner Platz geht als QR-Code über den Tisch (ein Format dieser
+  App, kein SSI-Code – die SSI-App liest ihn nicht), die ganze Liste als Datei über das
+  System-Dialogfeld. Weil eine Datei anders als ein Code liegen bleibt und in
+  Cloud-Sicherungen landet, sagt ein Hinweis vorher, was drinsteht. Ein Platz, dessen Nummer
+  das Gerät schon kennt, behält den Namen, der hier steht – und das Gerät sagt es, statt
+  stillzuschweigen
 - **Deutsch und Englisch**, unter „Einstellungen" umschaltbar oder der Systemsprache folgend
 - **Helles oder dunkles Design**, ebenfalls dort umschaltbar oder der Systemeinstellung
   folgend. Der QR-Code bleibt immer hell – ein dunkler Code ist für Kameras unzuverlässig
