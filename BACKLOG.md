@@ -140,6 +140,51 @@ die QR-Welle ist. Beides kommt jetzt aus `assets/icon/motif.png`, gezeichnet
 von `tool/generate_branding.dart`. Dazu eine Ablauf-Grafik, die zeigt, wie
 wenig der Kette Garmin-Uhr → SSI-App überhaupt diese App ist.
 
+**Fünfter Durchgang am 28.12.2026**, nach dem Merge von #27. Dazu kam das
+Teilen der Tauchplätze – und damit das erste Mal, dass diese App eine Datei
+mit Nutzerdaten aus ihrem eigenen Speicher heraus schreibt. Der Durchgang
+ging deshalb vor allem dorthin, und fand einen Punkt:
+
+- **Der Datei-Auswähler ließ Klartext-Kopien liegen.** Jedes Byte, das
+  diese App behält, liegt im verschlüsselten Keystore – `file_picker` weiß
+  das nicht. An den Plugins nachgelesen, nicht vermutet: Beim Auswählen
+  kopiert Android die Datei nach `cacheDir/file_picker/<millis>/<name>`
+  (`FileUtils.kt`), iOS nach `NSTemporaryDirectory()`. Beim Speichern
+  schreibt iOS die Bytes in eine temporäre Datei und exportiert *die* über
+  den Dokument-Picker (`IOSFilePickerHandler.swift`) – `saveFile` löscht
+  sie nie. Beides liegt in der Sandbox und in keiner Sicherung, liest also
+  niemand sonst; eine Klartext-Liste, die sagt, wo diese Person taucht, hat
+  nach der Übergabe trotzdem nichts mehr herumzuliegen. `clearTemporaryFiles`
+  ist die Antwort des Plugins auf genau das und musste nur gerufen werden –
+  jetzt in beide Richtungen, mit Test und Gegenprobe. **Der FIT-Import war
+  seit jeher genauso betroffen** und ist mit erledigt.
+- Im selben Zug zusammengezogen: Auswählen, Lesen und die zwei
+  Fehlermeldungen standen in beiden Import-Wegen gleich. Jetzt einmal in
+  `lib/ui/picked_file.dart`, wo auch der Beleg steht.
+
+Geprüft und in Ordnung: **keine neue Berechtigung.** Nicht angenommen,
+sondern am Manifest des Plugins nachgezählt – `android_file_picker` 1.1.1
+deklariert einen `<queries>`-Eintrag für `GET_CONTENT` und keine einzige
+`uses-permission`; im App-Manifest steht weiterhin nur die Kamera. Nichts
+reist mit, was nicht in der Payload-Zeile steht. Jedes Feld des neuen
+QR-Codes geht durch `ssiPayloadValue()`, und `tryParsePayload` besteht auf
+`^\d+$` in der Nummer – die dritte Quelle einer Platz-Nummer und die
+einzige, die vom Bildschirm eines Fremden liest. Keine neue API-Antwort,
+also nichts Neues fürs API-Log. Weiterhin vierzehn Schlüssel über
+`FlutterSecureStorage` in neun Dateien, kein `SharedPreferences`, kein
+`path_provider`, kein eigener Dateizugriff (`dart:io` nur in
+`lib/net/dio_errors.dart`), kein `print`. Von 308 l10n-Strings ist keiner
+ungenutzt (dieselben zwei Scan-Treffer: `isSupported`/`shouldReload`).
+Advisories erneut abgefragt, auch für die neu hinzugekommenen Pakete:
+dieselben drei mit Treffern, alle längst überholt, nichts Neues.
+
+Nicht gemacht: Die sechs `showSnackBar`-Aufrufe in fünf Bildschirmen
+bleiben, wie sie sind. Das ist ein Einzeiler des Frameworks an fünf
+unverwandten Stellen – sie zusammenzuziehen hieße, fünf Dateien einen
+Import zu geben, um fünf kurze Zeilen zu sparen, und der gemeinsame Name
+müsste so allgemein sein, dass er nichts mehr sagt. Die echte Dopplung
+waren die zwanzig Zeilen des Auswählens, und die ist weg.
+
 ### Built-in Kotlin ist umgestellt
 
 Erledigt: Flutter 3.47.8, `android.builtInKotlin=true` und
@@ -189,7 +234,7 @@ Drei Dinge, die beim nächsten Gradle-Ärger Zeit sparen:
   nichts, was man an der Zugangsdaten-Ablage dreht.
 ### Abhängigkeiten: was offen ist, und warum
 
-Stand 23.12.2026. Keine davon ist eine Sicherheitslücke (siehe oben), es
+Stand 28.12.2026. Keine davon ist eine Sicherheitslücke (siehe oben), es
 sind Versionssprünge, die eine Entscheidung brauchen:
 
 - **`flutter_secure_storage` 10.3.4 → 11.2.0 ist der riskanteste Sprung
@@ -204,8 +249,9 @@ sind Versionssprünge, die eine Entscheidung brauchen:
   hier schon einmal den Build zerlegt. Nur zusammen mit einem Gerätebuild.
 - `file_picker` 12.3.0 → 13.6.3 ist ein Hauptversionssprung, ebenfalls mit
   Plattform-Code.
-- Reines Dart und unkritisch: `flutter_map` 8.3.2 → 8.4.0, `provider`
-  6.1.5+1 → 6.1.6, `uuid` 4.6.0 → 4.7.0.
+- Reines Dart und unkritisch: `dio` 5.11.1 → 5.12.0, `flutter_map` 8.3.2 →
+  8.4.0, `provider` 6.1.5+1 → 6.1.6, `uuid` 4.6.0 → 4.7.0. Bei `dio` lohnt
+  trotzdem ein Gerätelauf, weil darüber jeder Netzaufruf geht.
 
 ### Nicht mehr aufgerufener Code
 

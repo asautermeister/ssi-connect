@@ -56,6 +56,13 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  # Only for `test/picked_file_test.dart`, which stands in for the file
+  # picker: `PlatformFile.xFile` returns this package's type, so the fake has
+  # to name it. Pure Dart, no platform code, and already in the lock file as
+  # a transitive dependency of `file_picker` - this line only makes what the
+  # test already uses explicit, which is what the analyzer asks for.
+  cross_file: ^0.3.5
+
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
   # activated in the `analysis_options.yaml` file located at the root of your
