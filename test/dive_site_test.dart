@@ -3,6 +3,7 @@ import 'package:ssi_connect/l10n/app_strings_de.dart';
 import 'package:ssi_connect/models/dive.dart';
 import 'package:ssi_connect/ssi/dive_site.dart';
 import 'package:ssi_connect/ssi/dive_site_repository.dart';
+import 'package:ssi_connect/ssi/dive_site_share_file.dart';
 import 'package:ssi_connect/ssi/dive_sites_controller.dart';
 import 'package:ssi_connect/ssi/ssi_qr_payload_builder.dart';
 
@@ -340,6 +341,179 @@ void main() {
           longitude: 2,
         ),
       );
+    });
+  });
+
+  group('DiveSite share payload', () {
+    const site = DiveSite(
+      siteId: '303948',
+      name: 'Blue Hole',
+      latitude: 36.0166,
+      longitude: 14.2798,
+      region: 'Gozo',
+    );
+
+    test('writes the line this app agreed on', () {
+      expect(
+        site.sharePayload(),
+        'divesite;303948;name:Blue Hole;lat:36.0166;lon:14.2798;region:Gozo',
+      );
+    });
+
+    test('comes back from its own payload', () {
+      final parsed = DiveSite.tryParsePayload(site.sharePayload());
+      expect(parsed, isNotNull);
+      expect(parsed!.siteId, '303948');
+      expect(parsed.name, 'Blue Hole');
+      expect(parsed.region, 'Gozo');
+      // Four decimal places, as documented - about 11 m, which is far
+      // inside the radius a site is matched at.
+      expect(parsed.latitude, closeTo(36.0166, 0.00005));
+      expect(parsed.longitude, closeTo(14.2798, 0.00005));
+    });
+
+    test('a site without a region loses nothing else', () {
+      const typed = DiveSite(
+        siteId: '283479',
+        name: 'Hausriff',
+        latitude: -8.4095,
+        longitude: 115.1889,
+      );
+      final parsed = DiveSite.tryParsePayload(typed.sharePayload());
+      expect(parsed!.region, isNull);
+      expect(parsed.name, 'Hausriff');
+      // The southern and eastern hemispheres survive the trip: the sign
+      // travels in the number, there is no N/S/E/W in the payload.
+      expect(parsed.latitude, closeTo(-8.4095, 0.00005));
+      expect(parsed.longitude, closeTo(115.1889, 0.00005));
+    });
+
+    test('a name cannot smuggle in another field', () {
+      // The name comes from someone else's logbook, and on the receiving
+      // device it would otherwise become a field of its own.
+      const crafted = DiveSite(
+        siteId: '303948',
+        name: 'Blue Hole;region:Erfunden',
+        latitude: 36.0166,
+        longitude: 14.2798,
+      );
+      final parsed = DiveSite.tryParsePayload(crafted.sharePayload());
+      expect(parsed!.name, 'Blue Hole,region:Erfunden');
+      expect(parsed.region, isNull);
+    });
+
+    group('refuses what it cannot use', () {
+      test('another kind of code', () {
+        expect(DiveSite.tryParsePayload('buddy;3902893;firstName:A'), isNull);
+        expect(DiveSite.tryParsePayload('dive;noid;depth_m:28.0'), isNull);
+        expect(DiveSite.tryParsePayload('https://example.org'), isNull);
+        expect(DiveSite.tryParsePayload(''), isNull);
+      });
+
+      test('a site number that is not a number', () {
+        // The third source of a site id, and the only one that reads a
+        // stranger's screen - the dive payload's `site:` field trusts it.
+        expect(
+          DiveSite.tryParsePayload('divesite;30x948;name:X;lat:36.0;lon:14.0'),
+          isNull,
+        );
+      });
+
+      test('a missing or impossible position', () {
+        expect(DiveSite.tryParsePayload('divesite;303948;name:X'), isNull);
+        expect(
+          DiveSite.tryParsePayload('divesite;303948;name:X;lat:91;lon:14'),
+          isNull,
+        );
+        // 0/0 is the Atlantic off Ghana and means "no position recorded",
+        // the same rule the logbook import applies.
+        expect(
+          DiveSite.tryParsePayload('divesite;303948;name:X;lat:0;lon:0'),
+          isNull,
+        );
+      });
+    });
+
+    test('a site without a name is called by its number', () {
+      final parsed = DiveSite.tryParsePayload(
+        'divesite;303948;lat:36.0166;lon:14.2798',
+      );
+      expect(parsed!.name, 'site:303948');
+    });
+  });
+
+  group('DiveSite export file', () {
+    const sites = [
+      DiveSite(
+        siteId: '303948',
+        name: 'Blue Hole',
+        latitude: 36.0166,
+        longitude: 14.2798,
+        region: 'Gozo',
+      ),
+      DiveSite(
+        siteId: '214234',
+        name: 'Ras il-Hobz',
+        latitude: 36.0441,
+        longitude: 14.2219,
+        region: 'Gozo',
+      ),
+    ];
+
+    test('is the header and one payload line per site', () {
+      expect(
+        encodeDiveSiteFile(sites),
+        'ssi-connect divesites v1\n'
+        'divesite;303948;name:Blue Hole;lat:36.0166;lon:14.2798;region:Gozo\n'
+        'divesite;214234;name:Ras il-Hobz;lat:36.0441;lon:14.2219;region:Gozo\n',
+      );
+    });
+
+    test('the whole list comes back', () {
+      final read = parseDiveSiteFile(encodeDiveSiteFile(sites));
+      expect(read!.skipped, 0);
+      expect(read.sites.map((s) => s.siteId), ['303948', '214234']);
+      expect(read.sites.map((s) => s.name), ['Blue Hole', 'Ras il-Hobz']);
+    });
+
+    test('an empty list is still a valid file', () {
+      final read = parseDiveSiteFile(encodeDiveSiteFile(const []));
+      expect(read, isNotNull);
+      expect(read!.sites, isEmpty);
+      expect(read.skipped, 0);
+    });
+
+    test('another file is refused rather than half-read', () {
+      // Null is "wrong file", which the caller says differently from "this
+      // file is damaged" - the remedy is a different one.
+      expect(parseDiveSiteFile('{"sites": []}'), isNull);
+      expect(parseDiveSiteFile(''), isNull);
+      expect(
+        parseDiveSiteFile('divesite;303948;name:X;lat:36.0;lon:14.0'),
+        isNull,
+      );
+    });
+
+    test('a damaged line is counted, not fatal', () {
+      // After a reinstall, 1 site of 2 beats none because a line was
+      // mangled by whatever carried the file.
+      final read = parseDiveSiteFile(
+        'ssi-connect divesites v1\n'
+        'divesite;303948;name:Blue Hole;lat:36.0166;lon:14.2798\n'
+        'divesite;;name:kaputt\n'
+        '\n',
+      );
+      expect(read!.sites, hasLength(1));
+      expect(read.skipped, 1);
+    });
+
+    test('survives carriage returns and a missing final newline', () {
+      final read = parseDiveSiteFile(
+        'ssi-connect divesites v1\r\n'
+        'divesite;303948;name:Blue Hole;lat:36.0166;lon:14.2798',
+      );
+      expect(read!.sites, hasLength(1));
+      expect(read.skipped, 0);
     });
   });
 }

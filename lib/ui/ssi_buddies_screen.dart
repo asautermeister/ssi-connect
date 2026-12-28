@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
+import 'dive_site_file_flow.dart';
 import 'package:provider/provider.dart';
 
 import '../accounts/accounts_controller.dart';
@@ -134,7 +135,31 @@ class _SsiBuddiesScreenState extends State<SsiBuddiesScreen> {
         : matchedSites.take(SsiBuddiesScreen.sitesShownAtFirst).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.ssiBuddy)),
+      appBar: AppBar(
+        title: Text(s.ssiBuddy),
+        actions: [
+          // The whole list at once, which the QR code deliberately does
+          // not do: a three-digit list is not a code anybody scans. Behind
+          // the overflow because it is the rare case - the everyday one is
+          // the camera button at the bottom.
+          PopupMenuButton<_SiteFileAction>(
+            onSelected: (action) => switch (action) {
+              _SiteFileAction.export => exportDiveSites(context),
+              _SiteFileAction.import => importDiveSites(context),
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _SiteFileAction.export,
+                child: Text(s.siteExportAction),
+              ),
+              PopupMenuItem(
+                value: _SiteFileAction.import,
+                child: Text(s.siteImportAction),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: !loaded
           ? const Center(child: CircularProgressIndicator())
           : empty
@@ -352,6 +377,10 @@ class _SiteCard extends StatelessWidget {
     final palette = theme.extension<AppPalette>()!;
 
     return AppCard(
+      // Tapping shows the code, the same way a buddy card does - this is
+      // how a site reaches the second tablet, which has no SSI login to
+      // get it from.
+      onTap: () => _showSiteQr(context, site),
       child: Row(
         children: [
           Icon(Icons.place_outlined, size: 18, color: palette.inkMuted),
@@ -385,6 +414,8 @@ class _SiteCard extends StatelessWidget {
               ],
             ),
           ),
+          // Says what the tap does, exactly as on the buddy card.
+          Icon(Icons.qr_code_2, size: 20, color: theme.colorScheme.primary),
         ],
       ),
     );
@@ -546,6 +577,9 @@ class _EmptyBuddies extends StatelessWidget {
   }
 }
 
+/// The two file actions in the list's overflow menu.
+enum _SiteFileAction { export, import }
+
 enum _BuddyAction { edit, remove }
 
 class _BuddyCard extends StatelessWidget {
@@ -674,6 +708,25 @@ class _CenterCard extends StatelessWidget {
 /// [saved] marks an entry this app owns: those get edit and remove on the
 /// code's page. An account's number is not one of them - it belongs to the
 /// account, and deleting it here would be ambiguous about what it deletes.
+/// The code for one dive site, for a second device to scan.
+///
+/// Unlike the buddy code this one is not read live from the list: a site
+/// has no edit screen, so there is nothing that could change while the
+/// code is up.
+void _showSiteQr(BuildContext context, DiveSite site) {
+  final s = AppStrings.of(context);
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => QrDisplayScreen(
+        title: site.name,
+        payload: site.sharePayload(),
+        caption: site.coordinatesLabel,
+        hint: s.siteQrHint,
+      ),
+    ),
+  );
+}
+
 void _showQr(BuildContext context, SsiBuddyCode buddy, {bool saved = false}) {
   Navigator.of(context).push(
     MaterialPageRoute(
@@ -805,30 +858,43 @@ Widget _popBack(BuildContext context) {
 Future<void> _scan(BuildContext context) async {
   final buddies = context.read<SsiBuddiesController>();
   final centers = context.read<SsiCentersController>();
+  final sites = context.read<DiveSitesController>();
   final s = AppStrings.of(context);
   final code = await Navigator.of(
     context,
   ).push<Object>(MaterialPageRoute(builder: (_) => const SsiCodeScanScreen()));
   if (code == null) return;
 
-  final String name;
+  final String message;
   switch (code) {
     case SsiBuddyCode():
       await buddies.save(code);
-      name = code.displayName(s);
+      message = s.savedConfirmation(code.displayName(s));
     case SsiCenterCode():
       await centers.save(code);
-      name = code.displayName(s);
+      message = s.savedConfirmation(code.displayName(s));
+    case DiveSite():
+      // `addAllNew` rather than `save`, and that is the whole decision: a
+      // number this device already knows keeps the name it has here. That
+      // name is the user's own - they may have renamed the place - and the
+      // position stored with it came from one of their own dives, which
+      // matches better than a site's registered centre.
+      //
+      // Said out loud rather than silently doing nothing, because from the
+      // outside both look identical: the code was scanned, and the list
+      // did not grow.
+      final added = await sites.addAllNew([code]);
+      message = added == 0
+          ? s.siteAlreadyKnown(code.name)
+          : s.savedConfirmation(code.name);
     default:
-      // The scanner only ever pops one of the two; anything else means the
-      // scanner grew a case this screen doesn't handle yet.
+      // The scanner only ever pops one of the three; anything else means
+      // the scanner grew a case this screen doesn't handle yet.
       return;
   }
 
   if (!context.mounted) return;
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(s.savedConfirmation(name))));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
 
 /// Manual fallback, for a tablet without a working camera or a buddy who
