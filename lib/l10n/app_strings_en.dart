@@ -716,6 +716,9 @@ class AppStringsEn extends AppStrings {
   String fileReadFailed(String error) => 'The file could not be read: $error';
   @override
   String fileSaveFailed(String error) => 'The file could not be saved: $error';
+  @override
+  String get fileTooLarge =>
+      'This file is too large to read - is it the right one?';
 
   @override
   String get siteQrHint =>
