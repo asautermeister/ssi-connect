@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_strings.dart';
 import '../ssi/dive_site_share_file.dart';
 import '../ssi/dive_sites_controller.dart';
+import 'picked_file.dart';
 
 /// Writing the whole dive site list to a file, and reading one back.
 ///
@@ -20,7 +21,13 @@ import '../ssi/dive_sites_controller.dart';
 /// for the FIT import, and its `saveFile` hands the bytes to the system's
 /// own save dialog: Android writes through SAF, iOS through the document
 /// picker. So this app still never touches a path itself, and still needs
-/// no storage permission - the user's pick is the permission.
+/// no storage permission - the user's pick is the permission. Counted on
+/// the plugin's own manifest, not assumed: `android_file_picker` 1.1.1
+/// declares a `<queries>` entry for `GET_CONTENT` and no permission at all,
+/// so nothing new reaches the merged manifest either.
+///
+/// Both directions clear the picker's plain-text copies afterwards - see
+/// [pickFileBytes] for what those are and why.
 
 /// Offers the list as a file, after saying what is in it.
 Future<void> exportDiveSites(BuildContext context) async {
@@ -28,7 +35,7 @@ Future<void> exportDiveSites(BuildContext context) async {
   final s = AppStrings.of(context);
 
   if (sites.isEmpty) {
-    _say(context, s.siteExportEmpty);
+    showFileMessage(context, s.siteExportEmpty);
     return;
   }
 
@@ -69,13 +76,17 @@ Future<void> exportDiveSites(BuildContext context) async {
     );
   } catch (e) {
     if (!context.mounted) return;
-    _say(context, s.fileSaveFailed('$e'));
+    showFileMessage(context, s.fileSaveFailed('$e'));
     return;
   }
   if (!context.mounted) return;
   // Null is the user backing out of the system dialog, which needs no
   // message of its own.
-  if (saved != null) _say(context, s.siteExportDone(sites.length));
+  if (saved == null) return;
+  // iOS exported a temp file it wrote itself; this is what removes it.
+  await clearPickerCopies();
+  if (!context.mounted) return;
+  showFileMessage(context, s.siteExportDone(sites.length));
 }
 
 /// Reads a file written by [exportDiveSites] and merges it into the list.
@@ -83,27 +94,16 @@ Future<void> importDiveSites(BuildContext context) async {
   final controller = context.read<DiveSitesController>();
   final s = AppStrings.of(context);
 
-  final PlatformFile? picked;
-  try {
-    // Any file, not a filtered one: the export carries a name of this
-    // app's own, and Android's picker filters by MIME type, which has no
-    // entry for it. The header line inside is what decides instead.
-    picked = await FilePicker.pickFile();
-  } catch (e) {
-    if (!context.mounted) return;
-    _say(context, s.filePickFailed('$e'));
-    return;
-  }
-  if (picked == null) return;
+  // Any file, not a filtered one: the export carries a name of this app's
+  // own, and Android's picker filters by MIME type, which has no entry for
+  // it. The header line inside is what decides instead.
+  final bytes = await pickFileBytes(context);
+  if (bytes == null || !context.mounted) return;
 
-  final String text;
-  try {
-    text = utf8.decode(await picked.readAsBytes(), allowMalformed: true);
-  } catch (e) {
-    if (!context.mounted) return;
-    _say(context, s.fileReadFailed('$e'));
-    return;
-  }
+  // `allowMalformed`, because a file that travelled through a mail client
+  // may come back with a broken byte; the header check below still decides
+  // whether this is one of ours.
+  final text = utf8.decode(bytes, allowMalformed: true);
 
   final file = parseDiveSiteFile(text);
   if (file == null) {
@@ -111,20 +111,16 @@ Future<void> importDiveSites(BuildContext context) async {
     // "Wrong file" and "damaged file" get different words on purpose: one
     // is fixed by picking another file, the other means the list came back
     // short and the user has to know which sites to re-enter.
-    _say(context, s.siteImportNotOurFile);
+    showFileMessage(context, s.siteImportNotOurFile);
     return;
   }
 
   final added = await controller.addAllNew(file.sites);
   if (!context.mounted) return;
-  _say(
+  showFileMessage(
     context,
     file.skipped > 0
         ? s.siteImportDoneWithSkipped(added, file.sites.length, file.skipped)
         : s.siteImportDone(added, file.sites.length),
   );
-}
-
-void _say(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
