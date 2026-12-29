@@ -741,6 +741,9 @@ class AppStringsDe extends AppStrings {
   @override
   String fileSaveFailed(String error) =>
       'Datei konnte nicht gespeichert werden: $error';
+  @override
+  String get fileTooLarge =>
+      'Diese Datei ist zu groß, um gelesen zu werden – ist es die richtige?';
 
   @override
   String get siteQrHint =>
