@@ -387,6 +387,7 @@ abstract class AppStrings {
   String filePickFailed(String error);
   String fileReadFailed(String error);
   String fileSaveFailed(String error);
+  String get fileTooLarge;
 
   // Sharing dive sites: one by QR code, the whole list as a file.
   String get siteQrHint;
