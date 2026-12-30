@@ -12,7 +12,7 @@ class AppInfo {
   const AppInfo._();
 
   /// Must match `version:` in pubspec.yaml, build number included.
-  static const version = '1.3.5+11';
+  static const version = '1.4.0+12';
 
   static const repositoryUrl = 'https://github.com/asautermeister/ssi-connect';
 

@@ -185,6 +185,37 @@ Import zu geben, um fünf kurze Zeilen zu sparen, und der gemeinsame Name
 müsste so allgemein sein, dass er nichts mehr sagt. Die echte Dopplung
 waren die zwanzig Zeilen des Auswählens, und die ist weg.
 
+**Sechster Durchgang am 29.12.2026**, nach dem Merge von #28. Neu war nur,
+was der fünfte Durchgang selbst geschrieben hatte – der Durchgang ging also
+mit frischem Blick über genau das, und fand eine Lücke, die der eigene Fix
+aufgemacht hat:
+
+- **`readAsBytes()` las ohne Grenze ins RAM.** Die Doku des Plugins sagt
+  selbst, man solle „for large files" einen Stream nehmen. Beim FIT-Import
+  fiel das nie auf, weil er auf `.fit` filtert; der Tauchplatz-Import *muss*
+  `FileType.any` anbieten, weil Androids Picker nicht nach einer Endung
+  filtern kann, für die er keinen MIME-Typ kennt. Ein Fehlgriff reicht also
+  dieser App ein Video, und darauf war die Antwort ein Absturz. Jetzt wird
+  über `lengthSync()` – die Größe, die die Plattform beim Auswählen ohnehin
+  mitgeschickt hat, also ohne I/O – oberhalb von 64 MiB abgelehnt und
+  gesagt, dass die Datei zu groß ist. Meldet eine Plattform keine Größe,
+  wird gelesen wie bisher: eine Datei wegen unbekannter Größe abzulehnen
+  wäre schlimmer als der Fall, den der Wächter abfängt. Mit Test und
+  Gegenprobe, auch für die Grenze selbst und den Null-Fall.
+
+Die 64 MiB sind bewusst weit oben: Das ist ein Absturz-Wächter, keine
+Formatprüfung. Eine Platzliste wiegt rund 70 Byte je Platz, zehntausend
+Plätze also 700 kB, ein FIT-Export eines Tauchgangs ein paar hundert kB –
+beides hat damit rund das Hundertfache Luft, und erschöpfen lässt sich ein
+Tablet damit trotzdem nicht.
+
+Sonst unverändert in Ordnung: vierzehn Schlüssel über `FlutterSecureStorage`
+in neun Dateien, weiterhin genau eine `uses-permission` (Kamera), kein
+`SharedPreferences`, kein `path_provider`, kein `print`, `dart:io` nur in
+`lib/net/dio_errors.dart`. Von 309 l10n-Strings ist keiner ungenutzt.
+Abhängigkeiten und Advisories wurden gestern geprüft und haben sich nicht
+bewegt.
+
 ### Built-in Kotlin ist umgestellt
 
 Erledigt: Flutter 3.47.8, `android.builtInKotlin=true` und

@@ -30,6 +30,22 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
 
+/// Above this, a picked file is refused instead of read.
+///
+/// `readAsBytes` pulls the whole file into memory in one chunk - the
+/// plugin's own doc says to prefer a stream "for large files" - and the
+/// dive site import has to offer `FileType.any`, because Android's picker
+/// cannot filter by an extension it has no MIME type for. So the wrong tap
+/// hands this app a video, and an answer is owed that is not a crash.
+///
+/// The number is deliberately far above anything either import can
+/// legitimately see, because it is a crash guard and not a format check: a
+/// site list runs about 70 bytes per site, so ten thousand sites are 700 kB,
+/// and a Garmin FIT export of a single dive is a few hundred kB. 64 MiB
+/// leaves both roughly a hundredfold room and still cannot exhaust a
+/// tablet.
+const maxPickedFileBytes = 64 * 1024 * 1024;
+
 /// Picks one file and returns its bytes, or null when the user backed out
 /// or something failed - in which case the message is already on screen.
 ///
@@ -55,6 +71,15 @@ Future<Uint8List?> pickFileBytes(
   if (picked == null) return null;
 
   try {
+    // The size the platform reported when the file was picked, which costs
+    // no I/O. Null means it reported none - then reading is the only way to
+    // find out, and refusing a file for an unknown size would be worse than
+    // the case this guards against.
+    final size = picked.lengthSync();
+    if (size != null && size > maxPickedFileBytes) {
+      if (context.mounted) showFileMessage(context, s.fileTooLarge);
+      return null;
+    }
     return await picked.readAsBytes();
   } catch (e) {
     if (context.mounted) showFileMessage(context, s.fileReadFailed('$e'));
