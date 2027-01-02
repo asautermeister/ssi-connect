@@ -62,7 +62,7 @@ void main() {
       // parts. Nothing beyond that is required - the rule would be
       // invented from two samples, and a key wrongly rejected here cannot
       // be used at all.
-      const key = 'GCDC_39f38091-fa09.b75c260f-5f65.poIqF07CApIq.1754132331';
+      const key = 'GCDC_00000000-0000.00000000-0000.AAAAAAAAAAAA.1000000000';
       expect(GarminPersonalKey.tryParse(key), key);
       expect(GarminPersonalKey.tryParse('  $key \n'), key);
     });
@@ -173,8 +173,8 @@ void main() {
         (_) => (
           status: 200,
           body: jsonEncode({
-            'displayName': 'Andreas',
-            'userName': 'andreas@example.com',
+            'displayName': 'Antonia',
+            'userName': 'antonia@example.com',
           }),
           contentType: Headers.jsonContentType,
         ),
@@ -184,8 +184,8 @@ void main() {
         const GarminSession.personal(accessToken: 'tok', key: 'GCDC_a.b.c.d'),
       );
 
-      expect(profile.displayName, 'Andreas');
-      expect(profile.email, 'andreas@example.com');
+      expect(profile.displayName, 'Antonia');
+      expect(profile.email, 'antonia@example.com');
       expect(adapter.requests.single.headers['Authorization'], 'Bearer tok');
       expect(
         adapter.requests.single.uri.path,

@@ -41,7 +41,7 @@ void main() {
     /// The measurement fields exactly as a real freediving activity
     /// returned them (captured via the PROBE log entry).
     GarminActivity realApneaActivity() => GarminActivity({
-      'activityId': 23159324330,
+      'activityId': 10000000002,
       'startTimeLocal': '2026-06-07 09:16:29',
       'activityType': {'typeId': 148, 'typeKey': 'apnea_diving'},
       'duration': 1153.6240234375,
@@ -104,7 +104,7 @@ void main() {
       // seen carries no dive number at all.
       expect(
         GarminActivity({
-          'activityId': 23159324330,
+          'activityId': 10000000002,
           'startTimeLocal': '2026-06-07 09:16:29',
           'duration': 1153.6,
           'maxDepth': 1149.3,

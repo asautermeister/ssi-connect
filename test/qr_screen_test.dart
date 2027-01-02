@@ -67,7 +67,7 @@ void main() {
         tester,
         QrScreen(
           dive: _dive(),
-          diver: const SsiBuddyCode(memberId: '3902893'),
+          diver: const SsiBuddyCode(memberId: '1000003'),
         ),
       );
 

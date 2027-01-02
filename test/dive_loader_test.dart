@@ -33,7 +33,7 @@ void main() {
     final account = GarminAccount(
       id: 'a',
       email: 'a@example.com',
-      displayName: 'Andreas',
+      displayName: 'Antonia',
       session: const GarminSession.none(),
     );
 

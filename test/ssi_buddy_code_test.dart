@@ -8,16 +8,16 @@ void main() {
   group('SsiBuddyCode.tryParse', () {
     test('parses a real payload from the SSI app', () {
       final code = SsiBuddyCode.tryParse(
-        'buddy;3902893;firstName:Andreas;lastName:Sautermeister;'
-        'email:asautermeister@gmail.com',
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister;'
+        'email:antonia.test@example.com',
       );
 
       expect(code, isNotNull);
-      expect(code!.memberId, '3902893');
-      expect(code.firstName, 'Andreas');
-      expect(code.lastName, 'Sautermeister');
-      expect(code.email, 'asautermeister@gmail.com');
-      expect(code.fullName, 'Andreas Sautermeister');
+      expect(code!.memberId, '1000003');
+      expect(code.firstName, 'Antonia');
+      expect(code.lastName, 'Mustermeister');
+      expect(code.email, 'antonia.test@example.com');
+      expect(code.fullName, 'Antonia Mustermeister');
     });
 
     test('accepts a code carrying only the member id', () {
@@ -66,20 +66,20 @@ void main() {
     });
 
     test('reads the leader number from a professional\'s code', () {
-      // Real code from an SSI divemaster: same shape as any other member,
-      // plus one field.
+      // Shape of a real SSI divemaster's code, with invented values: the
+      // same as any other member, plus one field.
       final code = SsiBuddyCode.tryParse(
-        'buddy;3154225;firstName:Thomas;lastName:Burger;'
-        'email:burgerthomas2507@gmail.com;leaderNr:110890',
+        'buddy;1000001;firstName:Leonie;lastName:Tester;'
+        'email:leonie.tester1@example.com;leaderNr:900001',
       );
 
-      expect(code!.memberId, '3154225');
-      expect(code.leaderNumber, '110890');
+      expect(code!.memberId, '1000001');
+      expect(code.leaderNumber, '900001');
       expect(code.isProfessional, isTrue);
     });
 
     test('an ordinary member has no leader number', () {
-      final code = SsiBuddyCode.tryParse('buddy;3902893;firstName:Andreas');
+      final code = SsiBuddyCode.tryParse('buddy;1000003;firstName:Antonia');
 
       expect(code!.leaderNumber, isNull);
       expect(code.isProfessional, isFalse);
@@ -96,15 +96,15 @@ void main() {
   group('SsiBuddyCode.toPayload', () {
     test('writes the code SSI itself shows, so it can be scanned back', () {
       const code = SsiBuddyCode(
-        memberId: '3902893',
-        firstName: 'Andreas',
-        lastName: 'Sautermeister',
+        memberId: '1000003',
+        firstName: 'Antonia',
+        lastName: 'Mustermeister',
         email: 'a@example.com',
       );
 
       expect(
         code.toPayload(),
-        'buddy;3902893;firstName:Andreas;lastName:Sautermeister;'
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister;'
         'email:a@example.com',
       );
     });
@@ -115,7 +115,7 @@ void main() {
         SsiBuddyCode(memberId: '2', lastName: 'Lovelace'),
         SsiBuddyCode(memberId: '3', email: 'a:b@example.com'),
         SsiBuddyCode(memberId: '4'),
-        SsiBuddyCode(memberId: '5', firstName: 'Cy', leaderNumber: '110890'),
+        SsiBuddyCode(memberId: '5', firstName: 'Cy', leaderNumber: '900001'),
       ]) {
         final parsed = SsiBuddyCode.tryParse(code.toPayload());
 
@@ -132,8 +132,8 @@ void main() {
       // Showing a scanned code again must not quietly drop a field - the
       // next device would then store a poorer copy than we were given.
       const original =
-          'buddy;3154225;firstName:Thomas;lastName:Burger;'
-          'email:burgerthomas2507@gmail.com;leaderNr:110890';
+          'buddy;1000001;firstName:Leonie;lastName:Tester;'
+          'email:leonie.tester1@example.com;leaderNr:900001';
 
       expect(SsiBuddyCode.tryParse(original)!.toPayload(), original);
     });
@@ -148,9 +148,9 @@ void main() {
   group('SsiBuddyCode storage', () {
     test('survives a JSON round trip with every field', () {
       const original = SsiBuddyCode(
-        memberId: '3902893',
-        firstName: 'Andreas',
-        lastName: 'Sautermeister',
+        memberId: '1000003',
+        firstName: 'Antonia',
+        lastName: 'Mustermeister',
         email: 'a@example.com',
       );
 
@@ -165,12 +165,12 @@ void main() {
     test('keeps the leader number across a JSON round trip', () {
       final restored = SsiBuddyCode.fromJson(
         const SsiBuddyCode(
-          memberId: '3154225',
-          leaderNumber: '110890',
+          memberId: '1000001',
+          leaderNumber: '900001',
         ).toJson(),
       );
 
-      expect(restored.leaderNumber, '110890');
+      expect(restored.leaderNumber, '900001');
     });
 
     test('survives a JSON round trip with only the member number', () {
@@ -218,10 +218,10 @@ void main() {
       // `leaderNr` is not what a diver sees printed on their card.
       expect(
         const SsiBuddyCode(
-          memberId: '3154225',
-          leaderNumber: '110890',
+          memberId: '1000001',
+          leaderNumber: '900001',
         ).professionalNumberLine(_s),
-        'SSI Professional Nr. 110890',
+        'SSI Professional Nr. 900001',
       );
       expect(
         const SsiBuddyCode(memberId: '42').professionalNumberLine(_s),
@@ -240,18 +240,18 @@ void main() {
       const buddy = SsiBuddyCode(
         memberId: '99',
         firstName: 'Cem',
-        lastName: 'Yilmaz;leaderNr:110890',
+        lastName: 'Yilmaz;leaderNr:900001',
       );
 
       final payload = buddy.toPayload();
-      expect(payload, 'buddy;99;firstName:Cem;lastName:Yilmaz,leaderNr:110890');
+      expect(payload, 'buddy;99;firstName:Cem;lastName:Yilmaz,leaderNr:900001');
 
       // Read back, it is one member with no professional number - which is
       // the property that matters, not the exact spelling above.
       final parsed = SsiBuddyCode.tryParse(payload)!;
       expect(parsed.leaderNumber, isNull);
       expect(parsed.isProfessional, isFalse);
-      expect(parsed.lastName, 'Yilmaz,leaderNr:110890');
+      expect(parsed.lastName, 'Yilmaz,leaderNr:900001');
     });
 
     test('every free-text field is covered, the number included', () {
@@ -278,14 +278,14 @@ void main() {
       // The centre name SSI itself writes carries a comma; nothing about
       // this may touch it.
       const buddy = SsiBuddyCode(
-        memberId: '3902893',
-        firstName: 'Andreas',
-        lastName: 'Sautermeister',
+        memberId: '1000003',
+        firstName: 'Antonia',
+        lastName: 'Mustermeister',
       );
 
       expect(
         buddy.toPayload(),
-        'buddy;3902893;firstName:Andreas;lastName:Sautermeister',
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister',
       );
     });
   });

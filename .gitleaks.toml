@@ -1,0 +1,46 @@
+# Regeln für gitleaks, siehe .github/workflows/pruefung.yml und den
+# Abschnitt "Keine echten Daten im Repository" in CLAUDE.md.
+title = "SSI Connect"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "mailadresse"
+description = "Mailadresse, die keine Beispieladresse ist"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'''
+keywords = ["@"]
+
+  [[rules.allowlists]]
+  description = "Beispieladressen, noreply und Bilddateien wie Icon@2x.png"
+  regexes = [
+    '''(?i)@example\.(?:com|org|net)$''',
+    '''(?i)@users\.noreply\.github\.com$''',
+    '''(?i)^noreply@''',
+    '''@[0-9.]+x\.png$''',
+    '''^a@b\.de$''',
+  ]
+
+[[rules]]
+id = "garmin-personal-key"
+description = "Garmin Personal API Key"
+regex = '''GCDC_[A-Za-z0-9_-]{9,}(?:\.[A-Za-z0-9_-]+){3}'''
+keywords = ["gcdc_"]
+
+  [[rules.allowlists]]
+  description = "Erfundene Schlüssel aus den Tests"
+  regexes = [
+    '''^GCDC_00000000-0000\.00000000-0000\.A+\.1000000000$''',
+    '''^GCDC_aaaa-bbbb\.cccc\.dddd\.eeee$''',
+  ]
+
+[[rules]]
+id = "ssi-token"
+description = "SSI-Sitzungstoken (32 Hex-Zeichen)"
+regex = '''(?i)token['"]?\s*[:=,]\s*['"]([0-9a-f]{32})['"]'''
+secretGroup = 1
+keywords = ["token"]
+
+  [[rules.allowlists]]
+  description = "Nullen aus den Tests"
+  regexes = ['''^0{32}$''']

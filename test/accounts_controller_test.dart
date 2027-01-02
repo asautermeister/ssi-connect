@@ -126,10 +126,10 @@ void main() {
         session: _session,
       );
 
-      await controller.rename(account.id, 'Andreas');
+      await controller.rename(account.id, 'Antonia');
 
-      expect(controller.accounts.single.displayName, 'Andreas');
-      expect(repository.saved[account.id]?.displayName, 'Andreas');
+      expect(controller.accounts.single.displayName, 'Antonia');
+      expect(repository.saved[account.id]?.displayName, 'Antonia');
     });
 
     test('renaming to nothing restores the mail address', () async {
@@ -137,7 +137,7 @@ void main() {
       final account = await controller.addAccountFromSuccess(
         email: 'a@example.com',
         session: _session,
-        displayName: 'Andreas',
+        displayName: 'Antonia',
       );
 
       await controller.rename(account.id, '  ');
@@ -154,13 +154,13 @@ void main() {
       );
       await controller.setSsiIdentity(
         account.id,
-        const SsiBuddyCode(memberId: '3902893', firstName: 'Andreas'),
+        const SsiBuddyCode(memberId: '1000003', firstName: 'Antonia'),
       );
 
-      await controller.rename(account.id, 'Andreas');
+      await controller.rename(account.id, 'Antonia');
 
       final updated = controller.accounts.single;
-      expect(updated.ssiMemberId, '3902893');
+      expect(updated.ssiMemberId, '1000003');
       expect(updated.session.accessToken, 'a');
     });
   });
@@ -179,7 +179,7 @@ void main() {
       final account = await controller.addAccountFromSuccess(
         email: 'a@example.com',
         session: _passwordFor('guid-1'),
-        displayName: 'Andreas',
+        displayName: 'Antonia',
       );
 
       await controller.addAccountFromSuccess(
@@ -212,7 +212,7 @@ void main() {
       repository.saved['old'] = GarminAccount(
         id: 'old',
         email: 'a@example.com',
-        displayName: 'Andreas',
+        displayName: 'Antonia',
         session: _passwordFor('guid-1'),
       );
       final controller = AccountsController(repository: repository);
@@ -251,7 +251,7 @@ void main() {
       final account = GarminAccount(
         id: 'a',
         email: '',
-        displayName: 'Andreas',
+        displayName: 'Antonia',
         session: const GarminSession.none(),
         garminGuid: 'guid-1',
       );
@@ -269,7 +269,7 @@ void main() {
     GarminAccount entry({String email = '', String? guid}) => GarminAccount(
       id: 'a',
       email: email,
-      displayName: 'Andreas',
+      displayName: 'Antonia',
       session: guid == null ? _session : _passwordFor(guid),
     );
 
@@ -291,7 +291,7 @@ void main() {
       final signedOut = GarminAccount(
         id: 'a',
         email: '',
-        displayName: 'Andreas',
+        displayName: 'Antonia',
         session: const GarminSession.none(),
         garminGuid: 'guid-1',
       );
@@ -326,11 +326,11 @@ void main() {
       final account = await controller.addAccountFromSuccess(
         email: 'a@example.com',
         session: _session,
-        displayName: 'Andreas',
+        displayName: 'Antonia',
       );
       await controller.setSsiIdentity(
         account.id,
-        const SsiBuddyCode(memberId: '3902893', firstName: 'Andreas'),
+        const SsiBuddyCode(memberId: '1000003', firstName: 'Antonia'),
       );
       await controller.setColor(account.id, AccountColor.blue);
 
@@ -340,15 +340,15 @@ void main() {
           accessToken: 'k',
           key: 'GCDC_a.b.c.d',
         ),
-        displayName: 'Andreas Sautermeister',
+        displayName: 'Antonia Mustermeister',
       );
 
       final only = controller.accounts.single;
       expect(result.id, account.id);
       expect(only.id, account.id);
       expect(only.session.isPersonal, isTrue);
-      expect(only.displayName, 'Andreas');
-      expect(only.ssiMemberId, '3902893');
+      expect(only.displayName, 'Antonia');
+      expect(only.ssiMemberId, '1000003');
       expect(only.color, AccountColor.blue);
       expect(repository.saved.keys, [account.id]);
       expect(repository.saved[account.id]!.session.isPersonal, isTrue);
@@ -409,11 +409,11 @@ void main() {
           accessToken: 'k',
           key: 'GCDC_a.b.c.d',
         ),
-        displayName: 'Andreas',
+        displayName: 'Antonia',
       );
       await controller.setSsiIdentity(
         account.id,
-        const SsiBuddyCode(memberId: '3902893', firstName: 'Andreas'),
+        const SsiBuddyCode(memberId: '1000003', firstName: 'Antonia'),
       );
       await controller.setColor(account.id, AccountColor.blue);
 
@@ -422,8 +422,8 @@ void main() {
       final only = controller.accounts.single;
       expect(only.session.isSignedOut, isTrue);
       expect(only.session.personalApiKey, isNull);
-      expect(only.displayName, 'Andreas');
-      expect(only.ssiMemberId, '3902893');
+      expect(only.displayName, 'Antonia');
+      expect(only.ssiMemberId, '1000003');
       expect(only.color, AccountColor.blue);
       // The key must be gone from storage too, not just from memory.
       expect(repository.saved[account.id]!.session.personalApiKey, isNull);
@@ -478,11 +478,11 @@ void main() {
       final account = await controller.addAccountFromSuccess(
         email: 'a@example.com',
         session: _session,
-        displayName: 'Andreas',
+        displayName: 'Antonia',
       );
       await controller.setSsiIdentity(
         account.id,
-        const SsiBuddyCode(memberId: '3902893', firstName: 'Andreas'),
+        const SsiBuddyCode(memberId: '1000003', firstName: 'Antonia'),
       );
       await controller.setColor(account.id, AccountColor.blue);
 
@@ -502,8 +502,8 @@ void main() {
       expect(updated.id, account.id);
       expect(updated.session.accessToken, 'fresh');
       expect(updated.session.refreshToken, 'fresh-r');
-      expect(updated.displayName, 'Andreas');
-      expect(updated.ssiMemberId, '3902893');
+      expect(updated.displayName, 'Antonia');
+      expect(updated.ssiMemberId, '1000003');
       expect(updated.color, AccountColor.blue);
 
       // And it reached storage, not just memory.

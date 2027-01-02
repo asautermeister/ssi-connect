@@ -65,7 +65,7 @@ const _rasIlHobz = {
   'myloggedDives': 1,
 };
 
-const _session = SsiSession(email: 'a@b.c', token: 'tok', memberId: 3837926);
+const _session = SsiSession(email: 'a@b.c', token: 'tok', memberId: 1000002);
 
 class _InMemoryRepository extends DiveSiteRepository {
   _InMemoryRepository([this.stored = const []]);
@@ -93,8 +93,8 @@ void main() {
       final (client, adapter) = _clientAnswering(
         (_) => jsonEncode({
           'authenticated': true,
-          'token': '2dcb3e0679d949634615fa0cdaf069fa',
-          'mid': 3837926,
+          'token': '00000000000000000000000000000000',
+          'mid': 1000002,
           'imperial': false,
           'authenticated_email': 'diver@example.com',
         }),
@@ -105,8 +105,8 @@ void main() {
         password: 'secret',
       );
 
-      expect(session.token, '2dcb3e0679d949634615fa0cdaf069fa');
-      expect(session.memberId, 3837926);
+      expect(session.token, '00000000000000000000000000000000');
+      expect(session.memberId, 1000002);
       // SSI's spelling of the address wins over what was typed.
       expect(session.email, 'diver@example.com');
       expect(adapter.lastBody, contains('what=authenticate'));
@@ -304,20 +304,20 @@ void main() {
   });
 
   group('SsiApiClient buddies', () {
-    /// The `logbook_buddies` entry SSI actually returned.
-    const andreas = {
-      'id': 1966429,
-      'master_id': 3902893,
-      'buddy_master_id': 3902893,
-      'firstname': 'Andreas',
-      'lastname': 'Sautermeister',
-      'dob': '1984-04-10',
+    /// Shape of a `logbook_buddies` entry from SSI, with invented values.
+    const antonia = {
+      'id': 1000004,
+      'master_id': 1000003,
+      'buddy_master_id': 1000003,
+      'firstname': 'Antonia',
+      'lastname': 'Mustermeister',
+      'dob': '1990-01-01',
       'email': 'someone@example.com',
       'phone': '    ',
-      'city': 'Oberhaching',
+      'city': 'Musterstadt',
       'country': 'DEU',
       'leader_nr': '',
-      'image': 'https://my.divessi.com/data/user_files/pic/3902893.png',
+      'image': 'https://my.divessi.com/data/user_files/pic/1000003.png',
       'deleted': 0,
     };
 
@@ -325,14 +325,14 @@ void main() {
       final (client, _) = _clientAnswering(
         (_) => jsonEncode({
           'logbook_sites': [],
-          'logbook_buddies': [andreas],
+          'logbook_buddies': [antonia],
         }),
       );
 
       final buddy = (await client.loadLogbook(_session)).buddies.single;
 
-      expect(buddy.memberId, '3902893');
-      expect(buddy.fullName, 'Andreas Sautermeister');
+      expect(buddy.memberId, '1000003');
+      expect(buddy.fullName, 'Antonia Mustermeister');
       expect(buddy.email, 'someone@example.com');
     });
 
@@ -343,7 +343,7 @@ void main() {
       final (client, _) = _clientAnswering(
         (_) => jsonEncode({
           'logbook_sites': [],
-          'logbook_buddies': [andreas],
+          'logbook_buddies': [antonia],
         }),
       );
 
@@ -351,8 +351,8 @@ void main() {
         (await client.loadLogbook(_session)).buddies.single.toJson(),
       );
 
-      expect(stored, isNot(contains('1984-04-10')));
-      expect(stored, isNot(contains('Oberhaching')));
+      expect(stored, isNot(contains('1990-01-01')));
+      expect(stored, isNot(contains('Musterstadt')));
       expect(stored, isNot(contains('divessi.com')));
       expect(stored, isNot(contains('DEU')));
     });
@@ -365,7 +365,7 @@ void main() {
         (_) => jsonEncode({
           'logbook_sites': [],
           'logbook_buddies': [
-            {...andreas, 'leader_nr': '   ', 'email': ''},
+            {...antonia, 'leader_nr': '   ', 'email': ''},
           ],
         }),
       );
@@ -377,8 +377,8 @@ void main() {
       expect(buddy.isProfessional, isFalse);
       expect(
         buddy.toPayload(),
-        'buddy;3902893;firstName:Andreas;'
-        'lastName:Sautermeister',
+        'buddy;1000003;firstName:Antonia;'
+        'lastName:Mustermeister',
       );
     });
 
@@ -387,14 +387,14 @@ void main() {
         (_) => jsonEncode({
           'logbook_sites': [],
           'logbook_buddies': [
-            {...andreas, 'leader_nr': '110890'},
+            {...antonia, 'leader_nr': '900001'},
           ],
         }),
       );
 
       final buddy = (await client.loadLogbook(_session)).buddies.single;
 
-      expect(buddy.leaderNumber, '110890');
+      expect(buddy.leaderNumber, '900001');
       expect(buddy.isProfessional, isTrue);
     });
 
@@ -403,16 +403,16 @@ void main() {
         (_) => jsonEncode({
           'logbook_sites': [],
           'logbook_buddies': [
-            {...andreas, 'deleted': 1},
+            {...antonia, 'deleted': 1},
             {'firstname': 'Niemand'},
-            andreas,
+            antonia,
           ],
         }),
       );
 
       expect(
         (await client.loadLogbook(_session)).buddies.map((b) => b.memberId),
-        ['3902893'],
+        ['1000003'],
       );
     });
 

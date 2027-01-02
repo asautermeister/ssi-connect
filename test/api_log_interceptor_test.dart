@@ -109,27 +109,27 @@ void main() {
       final text = redact({
         'logbook_buddies': [
           {
-            'buddy_master_id': 3902893,
-            'firstname': 'Andreas',
-            'lastname': 'Sautermeister',
-            'email': 'andreas@example.com',
-            'dob': '1984-04-10',
-            'city': 'Oberhaching',
+            'buddy_master_id': 1000003,
+            'firstname': 'Antonia',
+            'lastname': 'Mustermeister',
+            'email': 'antonia@example.com',
+            'dob': '1990-01-01',
+            'city': 'Musterstadt',
             'phone': '+49 170 1234567',
-            'image': 'https://my.divessi.com/img/3902893.png',
+            'image': 'https://my.divessi.com/img/1000003.png',
             'deleted': 0,
           },
         ],
       });
 
       for (final personal in const [
-        'Andreas',
-        'Sautermeister',
-        'andreas@example.com',
-        '1984-04-10',
-        'Oberhaching',
+        'Antonia',
+        'Mustermeister',
+        'antonia@example.com',
+        '1990-01-01',
+        'Musterstadt',
         '1234567',
-        '3902893.png',
+        '1000003.png',
       ]) {
         expect(text, isNot(contains(personal)), reason: personal);
       }
@@ -139,7 +139,7 @@ void main() {
       // entry without naming anybody.
       expect(text, contains('firstname'));
       expect(text, contains('buddy_master_id'));
-      expect(text, contains('3902893'));
+      expect(text, contains('1000003'));
       expect(text, contains('deleted'));
     });
 
@@ -147,16 +147,16 @@ void main() {
       // Confirmed against a real answer: every entry in the activity list
       // carries the owner's name and three links to their profile photo.
       final text = redact({
-        'activityId': 24144747784,
+        'activityId': 10000000001,
         'ownerId': 12345,
-        'ownerDisplayName': 'wolfblade',
-        'ownerFullName': 'Andreas Sautermeister',
+        'ownerDisplayName': 'tauchfan1',
+        'ownerFullName': 'Antonia Mustermeister',
         'ownerProfileImageUrlSmall': 'https://garmin.example/s.png',
         'maxDepth': 2600.0,
       });
 
-      expect(text, isNot(contains('wolfblade')));
-      expect(text, isNot(contains('Sautermeister')));
+      expect(text, isNot(contains('tauchfan1')));
+      expect(text, isNot(contains('Mustermeister')));
       expect(text, isNot(contains('s.png')));
       // The id stays: it identifies the account in a log without naming
       // anyone, which is exactly what diagnosing needs.

@@ -1,7 +1,7 @@
 /// One value, made safe to put into a payload segment.
 ///
 /// `;` separates fields, so a value carrying one grows into extra fields on
-/// whatever scans the code: a last name `Müller;leaderNr:110890` would show
+/// whatever scans the code: a last name `Müller;leaderNr:900001` would show
 /// that person as an SSI Professional on the receiving device.
 ///
 /// **The text is not this device's own.** Names arrive with the SSI logbook

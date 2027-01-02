@@ -14,7 +14,7 @@ import 'ssi_payload_fields.dart';
 /// and one XR (extended range) dive from the same logbook:
 /// `dive;noid;dive_type:0;divetime:54.0;datetime:202511071050;depth_m:28.0;
 /// site:303948;var_watertype_id:5;var_divetype_id:24;var_divetype_id:24;
-/// user_master_id:3902893;user_firstname:...;user_lastname:...;
+/// user_master_id:1000003;user_firstname:...;user_lastname:...;
 /// user_leader_id:`
 /// `dive;noid;dive_type:2;divetime:75.0;datetime:202511060853;depth_m:46.4;
 /// site:202305;...` (same tail)
@@ -88,7 +88,7 @@ import 'ssi_payload_fields.dart';
 ///   but that is a guess, and a wrong air temperature is worse than none.
 /// - `user_leader_id` - empty in every captured export, so its content is
 ///   unknown. A divemaster's buddy code carries both a member id
-///   (`3154225`) and a `leaderNr` (`110890`), and the field name argues
+///   (`1000001`) and a `leaderNr` (`900001`), and the field name argues
 ///   for either: "user id of the leader" reads like the former, "leader
 ///   number" like the latter. One SSI export of a dive that has a guide
 ///   recorded would show which - and the app has no way to pick a guide

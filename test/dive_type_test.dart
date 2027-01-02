@@ -40,7 +40,7 @@ void main() {
     test('picks up the activity type from the Garmin payload', () {
       // Shape taken from a real activitylist-service response.
       final activity = GarminActivity({
-        'activityId': 23159324330,
+        'activityId': 10000000002,
         'startTimeLocal': '2026-06-07 09:16:29',
         'activityType': {
           'typeId': 148,

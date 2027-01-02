@@ -21,12 +21,12 @@ void main() {
 
     test('splits a member code, whose id is positional', () {
       final payload = SsiPayloadFields.parse(
-        'buddy;3902893;firstName:Andreas;lastName:Sautermeister',
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister',
       );
 
       expect(payload.marker, 'buddy');
-      expect(payload.positional, ['3902893']);
-      expect(payload.fields['firstName'], 'Andreas');
+      expect(payload.positional, ['1000003']);
+      expect(payload.fields['firstName'], 'Antonia');
     });
 
     test('keeps colons inside a value, splitting only at the first one', () {

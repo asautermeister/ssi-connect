@@ -186,22 +186,22 @@ void main() {
     const session = SsiSession(
       email: 'diver@example.com',
       token: 'tok',
-      memberId: 3837926,
+      memberId: 1000002,
     );
 
     test('survives a JSON round trip', () {
       final restored = GarminAccount.fromJson(
-        _account('Andreas', ssiSession: session).toJson(),
+        _account('Antonia', ssiSession: session).toJson(),
       );
 
       expect(restored.ssiSession?.token, 'tok');
-      expect(restored.ssiSession?.memberId, 3837926);
+      expect(restored.ssiSession?.memberId, 1000002);
       expect(restored.hasSsiLogin, isTrue);
     });
 
     test('an account stored before the login existed still reads', () {
       // No `ssiSession` key at all in the older shape.
-      final json = _account('Andreas').toJson()..remove('ssiSession');
+      final json = _account('Antonia').toJson()..remove('ssiSession');
 
       expect(GarminAccount.fromJson(json).hasSsiLogin, isFalse);
     });
@@ -210,22 +210,22 @@ void main() {
       // It is still this person's number, and a QR export needs nothing
       // else - dropping it would cost a scan for no reason.
       final account = _account(
-        'Andreas',
+        'Antonia',
         ssiSession: session,
-        memberId: '3837926',
+        memberId: '1000002',
       ).withoutSsiSession();
 
       expect(account.hasSsiLogin, isFalse);
-      expect(account.ssiMemberId, '3837926');
+      expect(account.ssiMemberId, '1000002');
     });
 
     test('removing the identity drops the login with it', () {
       // The login is what vouches for the number; keeping it would leave a
       // token behind that nothing uses.
       final account = _account(
-        'Andreas',
+        'Antonia',
         ssiSession: session,
-        memberId: '3837926',
+        memberId: '1000002',
       ).withoutSsiIdentity();
 
       expect(account.hasSsiLogin, isFalse);
@@ -236,19 +236,19 @@ void main() {
   group('AccountsController.setSsiSession', () {
     test('fills the member number from the login', () async {
       // `mid` is SSI's own number for the account - no scan, no typo.
-      final accounts = await _accountsWith([_account('Andreas')]);
+      final accounts = await _accountsWith([_account('Antonia')]);
 
       await accounts.setSsiSession(
-        'Andreas',
+        'Antonia',
         const SsiSession(
           email: 'diver@example.com',
           token: 'tok',
-          memberId: 3837926,
+          memberId: 1000002,
         ),
       );
 
       final account = accounts.accounts.single;
-      expect(account.ssiMemberId, '3837926');
+      expect(account.ssiMemberId, '1000002');
       expect(account.ssiEmail, 'diver@example.com');
       expect(account.hasSsiIdentity, isTrue);
     });
@@ -260,24 +260,24 @@ void main() {
         GarminAccount(
           id: 'a',
           email: 'a@example.com',
-          displayName: 'Andreas',
+          displayName: 'Antonia',
           session: const GarminSession(
             accessToken: 'a',
             refreshToken: 'r',
             diClientId: 'c',
           ),
-          ssiMemberId: '3837926',
-          ssiFirstName: 'Andreas',
-          ssiLastName: 'Sautermeister',
+          ssiMemberId: '1000002',
+          ssiFirstName: 'Antonia',
+          ssiLastName: 'Mustermeister',
         ),
       ]);
 
       await accounts.setSsiSession(
         'a',
-        const SsiSession(email: 'x@example.com', token: 't', memberId: 3837926),
+        const SsiSession(email: 'x@example.com', token: 't', memberId: 1000002),
       );
 
-      expect(accounts.accounts.single.ssiFullName, 'Andreas Sautermeister');
+      expect(accounts.accounts.single.ssiFullName, 'Antonia Mustermeister');
     });
   });
 
@@ -287,7 +287,7 @@ void main() {
       // place, and the family shares those.
       final accounts = await _accountsWith([
         _account(
-          'Andreas',
+          'Antonia',
           ssiSession: const SsiSession(email: 'a@x', token: 'ta'),
         ),
         _account(
@@ -323,7 +323,7 @@ void main() {
     test('one stale login does not withhold the other logbook', () async {
       final accounts = await _accountsWith([
         _account(
-          'Andreas',
+          'Antonia',
           ssiSession: const SsiSession(email: 'a@x', token: 'stale'),
         ),
         _account(
@@ -351,7 +351,7 @@ void main() {
       );
 
       expect(ok, isFalse);
-      expect(sync.error, contains('Andreas'));
+      expect(sync.error, contains('Antonia'));
       // Marie's sites arrived regardless.
       expect(sites.sites.single.siteId, '3');
     });
@@ -359,9 +359,9 @@ void main() {
     test('a rejected token is dropped rather than retried forever', () async {
       final accounts = await _accountsWith([
         _account(
-          'Andreas',
+          'Antonia',
           ssiSession: const SsiSession(email: 'a@x', token: 'stale'),
-          memberId: '3837926',
+          memberId: '1000002',
         ),
       ]);
       final sync = SsiSyncController(
@@ -379,7 +379,7 @@ void main() {
 
       expect(accounts.accounts.single.hasSsiLogin, isFalse);
       // But the number stays - the token expiring says nothing about it.
-      expect(accounts.accounts.single.ssiMemberId, '3837926');
+      expect(accounts.accounts.single.ssiMemberId, '1000002');
     });
 
     test('takes the buddies from the logbook too', () async {
@@ -387,7 +387,7 @@ void main() {
         _account(
           'Jan',
           ssiSession: const SsiSession(email: 'j@x', token: 'tj'),
-          memberId: '3837926',
+          memberId: '1000002',
         ),
       ]);
       final buddies = await _emptyBuddies();
@@ -398,10 +398,10 @@ void main() {
           buddiesByToken: {
             'tj': const [
               SsiBuddyCode(
-                memberId: '3902893',
-                firstName: 'Andreas',
-                lastName: 'Sautermeister',
-                leaderNumber: '110890',
+                memberId: '1000003',
+                firstName: 'Antonia',
+                lastName: 'Mustermeister',
+                leaderNumber: '900001',
               ),
             ],
           },
@@ -416,10 +416,10 @@ void main() {
         exported: _exported(),
       );
 
-      expect(buddies.buddies.single.memberId, '3902893');
+      expect(buddies.buddies.single.memberId, '1000003');
       // The professional number rides along - it is the same field a
       // scanned code carries.
-      expect(buddies.buddies.single.leaderNumber, '110890');
+      expect(buddies.buddies.single.leaderNumber, '900001');
       expect(sync.lastBuddyAddedCount, 1);
     });
 
@@ -430,9 +430,9 @@ void main() {
         _account(
           'Jan',
           ssiSession: const SsiSession(email: 'j@x', token: 'tj'),
-          memberId: '3837926',
+          memberId: '1000002',
         ),
-        _account('Andreas', memberId: '3902893'),
+        _account('Antonia', memberId: '1000003'),
       ]);
       final buddies = await _emptyBuddies();
       final sync = SsiSyncController(
@@ -442,9 +442,9 @@ void main() {
           buddiesByToken: {
             'tj': const [
               SsiBuddyCode(
-                memberId: '3902893',
-                firstName: 'Andreas',
-                lastName: 'Sautermeister',
+                memberId: '1000003',
+                firstName: 'Antonia',
+                lastName: 'Mustermeister',
               ),
             ],
           },
@@ -462,29 +462,29 @@ void main() {
       expect(buddies.buddies, isEmpty);
       // Instead the entry gives the account the name that a login does not
       // report.
-      final andreas = accounts.accounts.firstWhere((a) => a.id == 'Andreas');
-      expect(andreas.ssiFullName, 'Andreas Sautermeister');
+      final antonia = accounts.accounts.firstWhere((a) => a.id == 'Antonia');
+      expect(antonia.ssiFullName, 'Antonia Mustermeister');
     });
 
     test('a name already on file is not overwritten', () async {
       final accounts = await _accountsWith([
         GarminAccount(
-          id: 'Andreas',
+          id: 'Antonia',
           email: 'a@example.com',
-          displayName: 'Andreas',
+          displayName: 'Antonia',
           session: const GarminSession(
             accessToken: 'a',
             refreshToken: 'r',
             diClientId: 'c',
           ),
-          ssiMemberId: '3902893',
+          ssiMemberId: '1000003',
           ssiFirstName: 'Andi',
           ssiSession: const SsiSession(email: 'a@x', token: 'ta'),
         ),
         _account(
           'Jan',
           ssiSession: const SsiSession(email: 'j@x', token: 'tj'),
-          memberId: '3837926',
+          memberId: '1000002',
         ),
       ]);
       final sync = SsiSyncController(
@@ -493,7 +493,7 @@ void main() {
           const {},
           buddiesByToken: {
             'tj': const [
-              SsiBuddyCode(memberId: '3902893', firstName: 'Andreas'),
+              SsiBuddyCode(memberId: '1000003', firstName: 'Antonia'),
             ],
           },
         ),
@@ -509,8 +509,8 @@ void main() {
 
       // Somebody chose "Andi" on this device; a stranger's spelling does
       // not get to replace it.
-      final andreas = accounts.accounts.firstWhere((a) => a.id == 'Andreas');
-      expect(andreas.ssiFirstName, 'Andi');
+      final antonia = accounts.accounts.firstWhere((a) => a.id == 'Antonia');
+      expect(antonia.ssiFirstName, 'Andi');
     });
 
     test('the same buddy in two logbooks is stored once', () async {
@@ -530,8 +530,8 @@ void main() {
         client: _FakeClient(
           const {},
           buddiesByToken: {
-            'tj': const [SsiBuddyCode(memberId: '3902893')],
-            'te': const [SsiBuddyCode(memberId: '3902893')],
+            'tj': const [SsiBuddyCode(memberId: '1000003')],
+            'te': const [SsiBuddyCode(memberId: '1000003')],
           },
         ),
       );
@@ -663,7 +663,7 @@ void main() {
     });
 
     test('does nothing when nobody is connected', () async {
-      final accounts = await _accountsWith([_account('Andreas')]);
+      final accounts = await _accountsWith([_account('Antonia')]);
       final sync = SsiSyncController(
         storage: _FakeStorage(),
         client: _FakeClient(const {}),

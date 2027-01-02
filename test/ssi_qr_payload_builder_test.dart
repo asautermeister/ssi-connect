@@ -55,8 +55,8 @@ void main() {
       // Real QR export from the SSI app, recreational scuba:
       // dive;noid;dive_type:0;divetime:54.0;datetime:202511071050;
       // depth_m:28.0;site:303948;var_watertype_id:5;var_divetype_id:24;
-      // var_divetype_id:24;user_master_id:3902893;user_firstname:Andreas;
-      // user_lastname:Sautermeister;user_leader_id:
+      // var_divetype_id:24;user_master_id:1000003;user_firstname:Antonia;
+      // user_lastname:Mustermeister;user_leader_id:
       final payload = SsiQrPayloadBuilder.build(
         strings: _s,
         _dive(
@@ -65,9 +65,9 @@ void main() {
           duration: const Duration(minutes: 54),
         ),
         diver: const SsiBuddyCode(
-          memberId: '3902893',
-          firstName: 'Andreas',
-          lastName: 'Sautermeister',
+          memberId: '1000003',
+          firstName: 'Antonia',
+          lastName: 'Mustermeister',
         ),
       );
 
@@ -76,9 +76,9 @@ void main() {
         'datetime:202511071050',
         'divetime:54.0',
         'depth_m:28.0',
-        'user_master_id:3902893',
-        'user_firstname:Andreas',
-        'user_lastname:Sautermeister',
+        'user_master_id:1000003',
+        'user_firstname:Antonia',
+        'user_lastname:Mustermeister',
       ]) {
         expect(payload, contains(field));
       }
@@ -278,28 +278,28 @@ void main() {
         strings: _s,
         _dive(maxDepthMeters: 28, duration: const Duration(minutes: 54)),
         diver: const SsiBuddyCode(
-          memberId: '3902893',
-          firstName: 'Andreas',
-          lastName: 'Sautermeister',
-          email: 'andreas@example.com',
+          memberId: '1000003',
+          firstName: 'Antonia',
+          lastName: 'Mustermeister',
+          email: 'antonia@example.com',
         ),
       );
 
-      expect(payload, contains('user_master_id:3902893'));
-      expect(payload, contains('user_firstname:Andreas'));
-      expect(payload, contains('user_lastname:Sautermeister'));
+      expect(payload, contains('user_master_id:1000003'));
+      expect(payload, contains('user_firstname:Antonia'));
+      expect(payload, contains('user_lastname:Mustermeister'));
       // The email is part of the buddy code but not of a dive record.
-      expect(payload, isNot(contains('andreas@example.com')));
+      expect(payload, isNot(contains('antonia@example.com')));
     });
 
     test('emits only the member id when no name was scanned', () {
       final payload = SsiQrPayloadBuilder.build(
         strings: _s,
         _dive(maxDepthMeters: 28, duration: const Duration(minutes: 54)),
-        diver: const SsiBuddyCode(memberId: '3902893'),
+        diver: const SsiBuddyCode(memberId: '1000003'),
       );
 
-      expect(payload, contains('user_master_id:3902893'));
+      expect(payload, contains('user_master_id:1000003'));
       expect(payload, isNot(contains('user_firstname')));
       expect(payload, isNot(contains('user_lastname')));
     });
@@ -331,7 +331,7 @@ void main() {
           duration: const Duration(minutes: 54),
           waterTemperatureCelsius: 22,
         ),
-        diver: const SsiBuddyCode(memberId: '3902893'),
+        diver: const SsiBuddyCode(memberId: '1000003'),
       );
 
       for (final guessed in const [
@@ -389,13 +389,13 @@ void main() {
           duration: const Duration(minutes: 54),
         ),
         diver: const SsiBuddyCode(
-          memberId: '3902893',
-          firstName: 'Andreas',
-          lastName: 'Sautermeister;deco:1',
+          memberId: '1000003',
+          firstName: 'Antonia',
+          lastName: 'Mustermeister;deco:1',
         ),
       );
 
-      expect(payload, contains('user_lastname:Sautermeister,deco:1'));
+      expect(payload, contains('user_lastname:Mustermeister,deco:1'));
       expect(payload, isNot(contains(';deco:1')));
     });
 

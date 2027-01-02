@@ -197,19 +197,19 @@ void main() {
     ) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas'), _account('Marie')],
+        accounts: [_account('Antonia'), _account('Marie')],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 1), depth: 44)],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 1), depth: 44)],
           'Marie': [_dive('m1', DateTime(2025, 11, 8), depth: 12)],
         },
       );
 
       expect(find.text('Zuletzt getaucht'), findsOneWidget);
-      // Marie's is newer, so it comes first even though Andreas is listed
+      // Marie's is newer, so it comes first even though Antonia is listed
       // first among the accounts.
       final marie = tester.getRect(find.text('Sa, 08.11.2025'));
-      final andreas = tester.getRect(find.text('Sa, 01.11.2025'));
-      expect(marie.top, lessThan(andreas.top));
+      final antonia = tester.getRect(find.text('Sa, 01.11.2025'));
+      expect(marie.top, lessThan(antonia.top));
       expect(find.textContaining('Marie'), findsWidgets);
     });
 
@@ -222,9 +222,9 @@ void main() {
       // now, so nothing moved further away.
       await _pump(
         tester,
-        accounts: [_account('Andreas', ssiMemberId: '3902893')],
+        accounts: [_account('Antonia', ssiMemberId: '1000003')],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 7))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 7))],
         },
       );
 
@@ -248,9 +248,9 @@ void main() {
       // each time, so nothing was ever identical.
       await _pump(
         tester,
-        accounts: [_account('Andreas'), _account('Marie')],
+        accounts: [_account('Antonia'), _account('Marie')],
         dives: {
-          'Andreas': [
+          'Antonia': [
             for (var i = 0; i < 8; i++)
               _dive('a$i', DateTime(2025, 11, 20).subtract(Duration(days: i))),
           ],
@@ -264,7 +264,7 @@ void main() {
       final screen = tester.widget<DiveDetailScreen>(
         find.byType(DiveDetailScreen),
       );
-      // All eight of Andreas' dives, not the five on screen - and not
+      // All eight of Antonia' dives, not the five on screen - and not
       // Marie's, which is a different logbook.
       expect(screen.dives, hasLength(8));
       expect(screen.index, 0);
@@ -279,9 +279,9 @@ void main() {
       // though SSI had it.
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         dives: {
-          'Andreas': [
+          'Antonia': [
             for (var i = 0; i < 8; i++)
               _dive(
                 'a$i',
@@ -290,7 +290,7 @@ void main() {
           ],
         },
         logbooks: {
-          'Andreas': [
+          'Antonia': [
             // The eighth dive back - well outside the five on the screen.
             SsiLoggedDive(dateTime: DateTime(2025, 11, 13, 9), depthMeters: 28),
           ],
@@ -311,9 +311,9 @@ void main() {
     testWidgets('the account card names its most recent dive', (tester) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas', ssiMemberId: '3902893')],
+        accounts: [_account('Antonia', ssiMemberId: '1000003')],
         dives: {
-          'Andreas': [
+          'Antonia': [
             _dive('old', DateTime(2025, 10, 1), depth: 12),
             _dive('new', DateTime(2025, 11, 8), depth: 44),
           ],
@@ -321,7 +321,7 @@ void main() {
       );
 
       expect(find.text('Zuletzt: 08.11.2025 · 44,0 m'), findsOneWidget);
-      expect(find.text('SSI-Nr. 3902893'), findsOneWidget);
+      expect(find.text('SSI-Nr. 1000003'), findsOneWidget);
     });
 
     testWidgets('an account without an SSI number is asked for one', (
@@ -360,11 +360,11 @@ void main() {
     ) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas'), _account('Marie')],
+        accounts: [_account('Antonia'), _account('Marie')],
         dives: {
           'Marie': [_dive('m1', DateTime(2025, 11, 8))],
         },
-        failing: {'Andreas'},
+        failing: {'Antonia'},
       );
 
       expect(find.textContaining('Ein Account konnte nicht'), findsOneWidget);
@@ -376,7 +376,7 @@ void main() {
     testWidgets('the side entrances are cards, not hidden app-bar icons', (
       tester,
     ) async {
-      await _pump(tester, accounts: [_account('Andreas')]);
+      await _pump(tester, accounts: [_account('Antonia')]);
 
       for (final label in const [
         'SSI Buddy',
@@ -396,11 +396,11 @@ void main() {
       await _pump(
         tester,
         accounts: [
-          _account('Andreas', color: AccountColor.blue),
+          _account('Antonia', color: AccountColor.blue),
           _account('Marie'),
         ],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 8))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 8))],
           'Marie': [_dive('m1', DateTime(2025, 11, 7))],
         },
       );
@@ -423,9 +423,9 @@ void main() {
     testWidgets('a colour can be picked from the account menu', (tester) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 8))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 8))],
         },
       );
 
@@ -456,9 +456,9 @@ void main() {
     testWidgets('the colour can be taken away again', (tester) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas', color: AccountColor.pink)],
+        accounts: [_account('Antonia', color: AccountColor.pink)],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 8))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 8))],
         },
       );
 
@@ -482,9 +482,9 @@ void main() {
     ) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         cached: {
-          'Andreas': CachedDives(
+          'Antonia': CachedDives(
             dives: [_dive('a1', DateTime(2025, 11, 7), depth: 28)],
             fetchedAt: DateTime(2025, 11, 7, 16, 30),
           ),
@@ -505,14 +505,14 @@ void main() {
     ) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         cached: {
-          'Andreas': CachedDives(
+          'Antonia': CachedDives(
             dives: [_dive('a1', DateTime(2025, 11, 7))],
             fetchedAt: DateTime(2025, 11, 7, 16, 30),
           ),
         },
-        failing: {'Andreas'},
+        failing: {'Antonia'},
       );
 
       // Telling someone to check their connection when the request got
@@ -524,9 +524,9 @@ void main() {
     testWidgets('online, nothing claims the data is stale', (tester) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 7))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 7))],
         },
       );
 
@@ -539,9 +539,9 @@ void main() {
     ) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 7))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 7))],
         },
       );
 
@@ -570,7 +570,7 @@ void main() {
       testWidgets('is only offered on an account that has a key', (
         tester,
       ) async {
-        await _pump(tester, accounts: [_account('Andreas')]);
+        await _pump(tester, accounts: [_account('Antonia')]);
 
         await tester.tap(find.byIcon(Icons.more_horiz));
         await tester.pumpAndSettle();
@@ -583,9 +583,9 @@ void main() {
       ) async {
         await _pump(
           tester,
-          accounts: [_account('Andreas', byKey: true)],
+          accounts: [_account('Antonia', byKey: true)],
           dives: {
-            'Andreas': [_dive('a1', DateTime(2025, 11, 7))],
+            'Antonia': [_dive('a1', DateTime(2025, 11, 7))],
           },
         );
 
@@ -605,7 +605,7 @@ void main() {
             .accounts
             .single;
         expect(account.session.isSignedOut, isTrue);
-        expect(account.displayName, 'Andreas');
+        expect(account.displayName, 'Antonia');
         expect(find.text('Fr, 07.11.2025'), findsOneWidget);
         expect(find.textContaining('Nicht angemeldet'), findsOneWidget);
 
@@ -615,9 +615,9 @@ void main() {
       testWidgets('deletes the dives too when ticked', (tester) async {
         await _pump(
           tester,
-          accounts: [_account('Andreas', byKey: true)],
+          accounts: [_account('Antonia', byKey: true)],
           dives: {
-            'Andreas': [_dive('a1', DateTime(2025, 11, 7))],
+            'Antonia': [_dive('a1', DateTime(2025, 11, 7))],
           },
         );
 
@@ -634,7 +634,7 @@ void main() {
       });
 
       testWidgets('cancelling changes nothing', (tester) async {
-        await _pump(tester, accounts: [_account('Andreas', byKey: true)]);
+        await _pump(tester, accounts: [_account('Antonia', byKey: true)]);
 
         await openRemoveKey(tester);
         await tester.tap(find.text('Abbrechen'));
@@ -651,7 +651,7 @@ void main() {
       testWidgets('a signed-out account leads to the sign-in screen', (
         tester,
       ) async {
-        await _pump(tester, accounts: [_account('Andreas', byKey: true)]);
+        await _pump(tester, accounts: [_account('Antonia', byKey: true)]);
 
         await openRemoveKey(tester);
         await tester.tap(find.text('Entfernen'));
@@ -684,8 +684,8 @@ void main() {
       // session, nothing loaded any more, and no screen said what to do.
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
-        expired: {'Andreas'},
+        accounts: [_account('Antonia')],
+        expired: {'Antonia'},
       );
 
       expect(find.textContaining('Sitzung abgelaufen'), findsOneWidget);
@@ -697,7 +697,7 @@ void main() {
       // is filled in and cannot be changed, and no name field - the
       // account keeps the one it has.
       expect(find.text('Erneut anmelden'), findsWidgets);
-      expect(find.text('Andreas@example.com'), findsOneWidget);
+      expect(find.text('Antonia@example.com'), findsOneWidget);
       expect(find.text('Name'), findsNothing);
     });
 
@@ -708,8 +708,8 @@ void main() {
       // the Garmin login did not.
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
-        expired: {'Andreas'},
+        accounts: [_account('Antonia')],
+        expired: {'Antonia'},
       );
       await tester.tap(find.textContaining('Sitzung abgelaufen'));
       await tester.pumpAndSettle();
@@ -733,8 +733,8 @@ void main() {
       // replaced.
       await _pump(
         tester,
-        accounts: [_account('Andreas', byKey: true)],
-        expired: {'Andreas'},
+        accounts: [_account('Antonia', byKey: true)],
+        expired: {'Antonia'},
       );
 
       expect(find.textContaining('Schlüssel abgelaufen'), findsOneWidget);
@@ -751,9 +751,9 @@ void main() {
     ) async {
       await _pump(
         tester,
-        accounts: [_account('Andreas')],
+        accounts: [_account('Antonia')],
         dives: {
-          'Andreas': [_dive('a1', DateTime(2025, 11, 8))],
+          'Antonia': [_dive('a1', DateTime(2025, 11, 8))],
         },
       );
 
@@ -768,7 +768,7 @@ void main() {
       testWidgets('in the menu of an account that signed in by password', (
         tester,
       ) async {
-        await _pump(tester, accounts: [_account('Andreas')]);
+        await _pump(tester, accounts: [_account('Antonia')]);
 
         await tester.tap(find.byIcon(Icons.more_horiz));
         await tester.pumpAndSettle();
@@ -779,8 +779,8 @@ void main() {
       testWidgets('beside the password on the sign-in screen', (tester) async {
         await _pump(
           tester,
-          accounts: [_account('Andreas')],
-          expired: {'Andreas'},
+          accounts: [_account('Antonia')],
+          expired: {'Antonia'},
         );
         await tester.tap(find.textContaining('Sitzung abgelaufen'));
         await tester.pumpAndSettle();

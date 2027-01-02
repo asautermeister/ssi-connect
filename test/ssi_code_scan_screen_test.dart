@@ -38,7 +38,7 @@ void main() {
       final parse = await _parseOf(tester);
 
       expect(
-        parse('buddy;3902893;firstName:Andreas;lastName:Sautermeister'),
+        parse('buddy;1000003;firstName:Antonia;lastName:Mustermeister'),
         isA<SsiBuddyCode>(),
       );
       expect(

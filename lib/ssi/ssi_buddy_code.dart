@@ -5,8 +5,8 @@ import 'ssi_payload_fields.dart';
 /// "Dein QR-Code".
 ///
 /// Observed payloads, from real SSI app screens:
-/// `buddy;3902893;firstName:Andreas;lastName:Sautermeister;email:a@b.de`
-/// `buddy;3154225;firstName:...;lastName:...;email:...;leaderNr:110890`
+/// `buddy;1000003;firstName:Antonia;lastName:Mustermeister;email:a@b.de`
+/// `buddy;1000001;firstName:...;lastName:...;email:...;leaderNr:900001`
 ///
 /// So: the literal marker `buddy`, then the member id, then `key:value`
 /// pairs - all semicolon-separated, same shape as the dive payload SSI

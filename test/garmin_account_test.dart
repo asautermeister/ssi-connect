@@ -11,7 +11,7 @@ GarminAccount _account({
   return GarminAccount(
     id: 'local-1',
     email: 'diver@example.com',
-    displayName: 'Andreas',
+    displayName: 'Antonia',
     session: const GarminSession(
       accessToken: 'token',
       refreshToken: 'refresh',
@@ -27,32 +27,32 @@ void main() {
   group('GarminAccount SSI identity', () {
     test('reports whether an identity is stored', () {
       expect(_account().hasSsiIdentity, isFalse);
-      expect(_account(ssiMemberId: '3902893').hasSsiIdentity, isTrue);
+      expect(_account(ssiMemberId: '1000003').hasSsiIdentity, isTrue);
     });
 
     test('joins the name, tolerating a missing half', () {
       expect(
         _account(
-          ssiFirstName: 'Andreas',
-          ssiLastName: 'Sautermeister',
+          ssiFirstName: 'Antonia',
+          ssiLastName: 'Mustermeister',
         ).ssiFullName,
-        'Andreas Sautermeister',
+        'Antonia Mustermeister',
       );
-      expect(_account(ssiFirstName: 'Andreas').ssiFullName, 'Andreas');
+      expect(_account(ssiFirstName: 'Antonia').ssiFullName, 'Antonia');
       expect(_account().ssiFullName, isNull);
     });
 
     test('round-trips through JSON, since accounts are persisted', () {
       final original = _account(
-        ssiMemberId: '3902893',
-        ssiFirstName: 'Andreas',
-        ssiLastName: 'Sautermeister',
+        ssiMemberId: '1000003',
+        ssiFirstName: 'Antonia',
+        ssiLastName: 'Mustermeister',
       );
 
       final restored = GarminAccount.fromJson(original.toJson());
 
-      expect(restored.ssiMemberId, '3902893');
-      expect(restored.ssiFullName, 'Andreas Sautermeister');
+      expect(restored.ssiMemberId, '1000003');
+      expect(restored.ssiFullName, 'Antonia Mustermeister');
       expect(restored.session.accessToken, 'token');
     });
 
@@ -61,7 +61,7 @@ void main() {
       final restored = GarminAccount.fromJson({
         'id': 'local-1',
         'email': 'diver@example.com',
-        'displayName': 'Andreas',
+        'displayName': 'Antonia',
         'session': {
           'accessToken': 'token',
           'refreshToken': 'refresh',
@@ -74,14 +74,14 @@ void main() {
 
     test('withoutSsiIdentity clears fields copyWith cannot', () {
       final cleared = _account(
-        ssiMemberId: '3902893',
-        ssiFirstName: 'Andreas',
+        ssiMemberId: '1000003',
+        ssiFirstName: 'Antonia',
       ).withoutSsiIdentity();
 
       expect(cleared.hasSsiIdentity, isFalse);
       expect(cleared.ssiFirstName, isNull);
       // Everything else survives.
-      expect(cleared.displayName, 'Andreas');
+      expect(cleared.displayName, 'Antonia');
       expect(cleared.session.accessToken, 'token');
     });
   });
@@ -99,7 +99,7 @@ void main() {
       final restored = GarminAccount.fromJson({
         'id': 'local-1',
         'email': 'diver@example.com',
-        'displayName': 'Andreas',
+        'displayName': 'Antonia',
         'session': {
           'accessToken': 'token',
           'refreshToken': 'refresh',

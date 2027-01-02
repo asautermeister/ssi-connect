@@ -41,7 +41,7 @@ typedef SsiLogbook = ({
 /// `what`:
 ///
 /// - `what=authenticate` with `l` (email) and `p` (password) answers
-///   `{"authenticated": true, "token": "...", "mid": 3837926,
+///   `{"authenticated": true, "token": "...", "mid": 1000002,
 ///     "imperial": false, "authenticated_email": "..."}`.
 /// - `what=get_divelog` with `token` answers `logbook_sites` (every site
 ///   the account has logged a dive at), `logbook_details` (the dives),
@@ -290,21 +290,21 @@ DiveSite? _siteFromLogbookEntry(Map<String, dynamic> entry) {
 /// Turns one `logbook_buddies` entry into an [SsiBuddyCode], or null when
 /// it can't be used.
 ///
-/// A real entry, again recorded because these names are documented
-/// nowhere:
+/// The field names and shape of a real entry, recorded because they are
+/// documented nowhere. The values are invented:
 ///
 /// ```json
 /// {
-///   "master_id": 3902893,
-///   "buddy_master_id": 3902893,
-///   "firstname": "Andreas",
-///   "lastname": "Sautermeister",
+///   "master_id": 1000003,
+///   "buddy_master_id": 1000003,
+///   "firstname": "Antonia",
+///   "lastname": "Mustermeister",
 ///   "email": "...",
 ///   "leader_nr": "",
-///   "dob": "1984-04-10",
-///   "city": "Oberhaching",
+///   "dob": "1990-01-01",
+///   "city": "Musterstadt",
 ///   "phone": "    ",
-///   "image": "https://my.divessi.com/.../3902893.png",
+///   "image": "https://my.divessi.com/.../1000003.png",
 ///   "deleted": 0
 /// }
 /// ```

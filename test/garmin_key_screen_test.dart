@@ -22,7 +22,7 @@ class _NoAccounts extends AccountRepository {
   Future<void> remove(String accountId) async {}
 }
 
-const _key = 'GCDC_39f38091-fa09.b75c260f-5f65.poIqF07CApIq.1754132331';
+const _key = 'GCDC_00000000-0000.00000000-0000.AAAAAAAAAAAA.1000000000';
 
 Future<void> _pump(WidgetTester tester, GarminKeyScreen screen) async {
   await tester.pumpWidget(
@@ -109,11 +109,11 @@ void main() {
     ) async {
       // Seen on a device: the name was dropped on the way to the key, and
       // the entry was called by Garmin's internal handle instead.
-      await _pump(tester, const GarminKeyScreen(initialName: 'Andreas'));
+      await _pump(tester, const GarminKeyScreen(initialName: 'Antonia'));
 
       expect(
         tester.widget<TextField>(_field('Name')).controller!.text,
-        'Andreas',
+        'Antonia',
       );
     });
 
@@ -137,7 +137,7 @@ void main() {
           account: GarminAccount(
             id: 'a',
             email: 'a@example.com',
-            displayName: 'Andreas',
+            displayName: 'Antonia',
             session: GarminSession.none(),
           ),
         ),

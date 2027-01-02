@@ -404,7 +404,7 @@ void main() {
 
     group('refuses what it cannot use', () {
       test('another kind of code', () {
-        expect(DiveSite.tryParsePayload('buddy;3902893;firstName:A'), isNull);
+        expect(DiveSite.tryParsePayload('buddy;1000003;firstName:A'), isNull);
         expect(DiveSite.tryParsePayload('dive;noid;depth_m:28.0'), isNull);
         expect(DiveSite.tryParsePayload('https://example.org'), isNull);
         expect(DiveSite.tryParsePayload(''), isNull);
