@@ -216,6 +216,15 @@ in neun Dateien, weiterhin genau eine `uses-permission` (Kamera), kein
 Abhängigkeiten und Advisories wurden gestern geprüft und haben sich nicht
 bewegt.
 
+**Siebter Durchgang am 30.12.2026**, nach dem Merge von #29 und dem Tag
+`v1.4.0`. Ohne Befund, und das ist hier die ehrliche Antwort statt einer
+gesuchten: Seit dem sechsten Durchgang sind in `lib` 33 Zeilen dazugekommen,
+und das ist der Wächter aus genau diesem Durchgang, seine drei l10n-Strings
+und die Versionsnummer. Der Wächter wurde gestern samt Gegenprobe geprüft,
+die Invarianten sind unverändert (neun Keystore-Dateien, eine
+`uses-permission`, kein `SharedPreferences`, kein `path_provider`, kein
+`print`), und der Versionssprung rührt keine Abhängigkeit an.
+
 ### Built-in Kotlin ist umgestellt
 
 Erledigt: Flutter 3.47.8, `android.builtInKotlin=true` und
