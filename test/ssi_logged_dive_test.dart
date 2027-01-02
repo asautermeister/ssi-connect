@@ -134,7 +134,7 @@ void main() {
       final controller = await _controller();
       await controller.setLogbook('marie', [_logged]);
 
-      expect(controller.matchedIn('andreas', [dive]), isEmpty);
+      expect(controller.matchedIn('antonia', [dive]), isEmpty);
       expect(controller.matchedIn(null, [dive]), isEmpty);
     });
 

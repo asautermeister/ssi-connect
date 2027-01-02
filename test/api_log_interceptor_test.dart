@@ -110,9 +110,9 @@ void main() {
         'logbook_buddies': [
           {
             'buddy_master_id': 1000003,
-            'firstname': 'Andreas',
+            'firstname': 'Antonia',
             'lastname': 'Mustermeister',
-            'email': 'andreas@example.com',
+            'email': 'antonia@example.com',
             'dob': '1990-01-01',
             'city': 'Musterstadt',
             'phone': '+49 170 1234567',
@@ -123,9 +123,9 @@ void main() {
       });
 
       for (final personal in const [
-        'Andreas',
+        'Antonia',
         'Mustermeister',
-        'andreas@example.com',
+        'antonia@example.com',
         '1990-01-01',
         'Musterstadt',
         '1234567',
@@ -150,7 +150,7 @@ void main() {
         'activityId': 10000000001,
         'ownerId': 12345,
         'ownerDisplayName': 'tauchfan1',
-        'ownerFullName': 'Andreas Mustermeister',
+        'ownerFullName': 'Antonia Mustermeister',
         'ownerProfileImageUrlSmall': 'https://garmin.example/s.png',
         'maxDepth': 2600.0,
       });

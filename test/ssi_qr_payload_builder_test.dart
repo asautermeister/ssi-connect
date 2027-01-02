@@ -55,7 +55,7 @@ void main() {
       // Real QR export from the SSI app, recreational scuba:
       // dive;noid;dive_type:0;divetime:54.0;datetime:202511071050;
       // depth_m:28.0;site:303948;var_watertype_id:5;var_divetype_id:24;
-      // var_divetype_id:24;user_master_id:1000003;user_firstname:Andreas;
+      // var_divetype_id:24;user_master_id:1000003;user_firstname:Antonia;
       // user_lastname:Mustermeister;user_leader_id:
       final payload = SsiQrPayloadBuilder.build(
         strings: _s,
@@ -66,7 +66,7 @@ void main() {
         ),
         diver: const SsiBuddyCode(
           memberId: '1000003',
-          firstName: 'Andreas',
+          firstName: 'Antonia',
           lastName: 'Mustermeister',
         ),
       );
@@ -77,7 +77,7 @@ void main() {
         'divetime:54.0',
         'depth_m:28.0',
         'user_master_id:1000003',
-        'user_firstname:Andreas',
+        'user_firstname:Antonia',
         'user_lastname:Mustermeister',
       ]) {
         expect(payload, contains(field));
@@ -279,17 +279,17 @@ void main() {
         _dive(maxDepthMeters: 28, duration: const Duration(minutes: 54)),
         diver: const SsiBuddyCode(
           memberId: '1000003',
-          firstName: 'Andreas',
+          firstName: 'Antonia',
           lastName: 'Mustermeister',
-          email: 'andreas@example.com',
+          email: 'antonia@example.com',
         ),
       );
 
       expect(payload, contains('user_master_id:1000003'));
-      expect(payload, contains('user_firstname:Andreas'));
+      expect(payload, contains('user_firstname:Antonia'));
       expect(payload, contains('user_lastname:Mustermeister'));
       // The email is part of the buddy code but not of a dive record.
-      expect(payload, isNot(contains('andreas@example.com')));
+      expect(payload, isNot(contains('antonia@example.com')));
     });
 
     test('emits only the member id when no name was scanned', () {
@@ -390,7 +390,7 @@ void main() {
         ),
         diver: const SsiBuddyCode(
           memberId: '1000003',
-          firstName: 'Andreas',
+          firstName: 'Antonia',
           lastName: 'Mustermeister;deco:1',
         ),
       );

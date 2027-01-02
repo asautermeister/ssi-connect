@@ -290,14 +290,14 @@ DiveSite? _siteFromLogbookEntry(Map<String, dynamic> entry) {
 /// Turns one `logbook_buddies` entry into an [SsiBuddyCode], or null when
 /// it can't be used.
 ///
-/// A real entry, again recorded because these names are documented
-/// nowhere:
+/// The field names and shape of a real entry, recorded because they are
+/// documented nowhere. The values are invented:
 ///
 /// ```json
 /// {
 ///   "master_id": 1000003,
 ///   "buddy_master_id": 1000003,
-///   "firstname": "Andreas",
+///   "firstname": "Antonia",
 ///   "lastname": "Mustermeister",
 ///   "email": "...",
 ///   "leader_nr": "",

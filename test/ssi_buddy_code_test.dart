@@ -8,16 +8,16 @@ void main() {
   group('SsiBuddyCode.tryParse', () {
     test('parses a real payload from the SSI app', () {
       final code = SsiBuddyCode.tryParse(
-        'buddy;1000003;firstName:Andreas;lastName:Mustermeister;'
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister;'
         'email:antonia.test@example.com',
       );
 
       expect(code, isNotNull);
       expect(code!.memberId, '1000003');
-      expect(code.firstName, 'Andreas');
+      expect(code.firstName, 'Antonia');
       expect(code.lastName, 'Mustermeister');
       expect(code.email, 'antonia.test@example.com');
-      expect(code.fullName, 'Andreas Mustermeister');
+      expect(code.fullName, 'Antonia Mustermeister');
     });
 
     test('accepts a code carrying only the member id', () {
@@ -66,8 +66,8 @@ void main() {
     });
 
     test('reads the leader number from a professional\'s code', () {
-      // Real code from an SSI divemaster: same shape as any other member,
-      // plus one field.
+      // Shape of a real SSI divemaster's code, with invented values: the
+      // same as any other member, plus one field.
       final code = SsiBuddyCode.tryParse(
         'buddy;1000001;firstName:Leonie;lastName:Tester;'
         'email:leonie.tester1@example.com;leaderNr:900001',
@@ -79,7 +79,7 @@ void main() {
     });
 
     test('an ordinary member has no leader number', () {
-      final code = SsiBuddyCode.tryParse('buddy;1000003;firstName:Andreas');
+      final code = SsiBuddyCode.tryParse('buddy;1000003;firstName:Antonia');
 
       expect(code!.leaderNumber, isNull);
       expect(code.isProfessional, isFalse);
@@ -97,14 +97,14 @@ void main() {
     test('writes the code SSI itself shows, so it can be scanned back', () {
       const code = SsiBuddyCode(
         memberId: '1000003',
-        firstName: 'Andreas',
+        firstName: 'Antonia',
         lastName: 'Mustermeister',
         email: 'a@example.com',
       );
 
       expect(
         code.toPayload(),
-        'buddy;1000003;firstName:Andreas;lastName:Mustermeister;'
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister;'
         'email:a@example.com',
       );
     });
@@ -149,7 +149,7 @@ void main() {
     test('survives a JSON round trip with every field', () {
       const original = SsiBuddyCode(
         memberId: '1000003',
-        firstName: 'Andreas',
+        firstName: 'Antonia',
         lastName: 'Mustermeister',
         email: 'a@example.com',
       );
@@ -279,13 +279,13 @@ void main() {
       // this may touch it.
       const buddy = SsiBuddyCode(
         memberId: '1000003',
-        firstName: 'Andreas',
+        firstName: 'Antonia',
         lastName: 'Mustermeister',
       );
 
       expect(
         buddy.toPayload(),
-        'buddy;1000003;firstName:Andreas;lastName:Mustermeister',
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister',
       );
     });
   });

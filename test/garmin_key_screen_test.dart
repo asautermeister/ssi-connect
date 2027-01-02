@@ -109,11 +109,11 @@ void main() {
     ) async {
       // Seen on a device: the name was dropped on the way to the key, and
       // the entry was called by Garmin's internal handle instead.
-      await _pump(tester, const GarminKeyScreen(initialName: 'Andreas'));
+      await _pump(tester, const GarminKeyScreen(initialName: 'Antonia'));
 
       expect(
         tester.widget<TextField>(_field('Name')).controller!.text,
-        'Andreas',
+        'Antonia',
       );
     });
 
@@ -137,7 +137,7 @@ void main() {
           account: GarminAccount(
             id: 'a',
             email: 'a@example.com',
-            displayName: 'Andreas',
+            displayName: 'Antonia',
             session: GarminSession.none(),
           ),
         ),

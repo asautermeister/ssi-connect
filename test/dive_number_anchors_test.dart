@@ -54,7 +54,7 @@ Map<String, int?> _numbers(List<Dive> dives) => {
 final _account = GarminAccount(
   id: 'a',
   email: 'a@example.com',
-  displayName: 'Andreas',
+  displayName: 'Antonia',
   session: const GarminSession.personal(accessToken: 'x', key: 'k'),
 );
 

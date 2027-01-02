@@ -503,7 +503,7 @@ class StoredBuddy {
 ```
 
 Auf der Karte eine leise Zeile, nur wo bekannt: „Aus dem Logbuch von
-Andreas" · „Abgescannt" · „Von Hand". **Bestehende Einträge bekommen
+Antonia" · „Abgescannt" · „Von Hand". **Bestehende Einträge bekommen
 `unknown` und zeigen gar nichts** — lieber schweigen als eine Herkunft
 erfinden. Das ist zugleich die Migration.
 
