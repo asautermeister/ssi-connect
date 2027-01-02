@@ -61,6 +61,25 @@ Folgende gilt nur für den Cloud-Container:
   `git clone --depth 1 -b <version> https://github.com/flutter/flutter.git`
   wiederherstellbar.
 
+## Keine echten Daten im Repository
+
+Das Repository ist öffentlich, und die Git-Historie vergisst nichts. Die
+Regel gilt für Code, Tests, Kommentare, Doku, Commit-Nachrichten und
+Pull Requests:
+
+- **Keine echten Werte aus Konten oder Mitschnitten**: Namen, Mailadressen,
+  Geburtsdaten, Wohnorte, Mitglieds- und Leader-Nummern, Garmin-IDs, Fotos,
+  Tokens, Schlüssel. Auch nicht gekürzt, abgelaufen oder „nur im Test".
+  Besonders nicht von Dritten.
+- Aus einem Mitschnitt werden **Feldnamen und Form** übernommen, die Werte
+  erfunden. Im Kommentar steht das dazu („Form echt, Werte erfunden").
+- Feste Testpersonen: Antonia Mustermeister `1000003`, das angemeldete
+  SSI-Konto `1000002`, Divemaster Leonie Tester `1000001` mit Leader-Nr.
+  `900001`. Mailadressen immer auf `example.com`.
+- `.github/workflows/pruefung.yml` prüft jeden Pull Request mit gitleaks
+  (Regeln in `.gitleaks.toml`). Es erkennt Tokens und Mailadressen, aber
+  **keine Namen, Nummern oder Geburtsdaten** – die prüft nur, wer schreibt.
+
 ## Arbeitsweise, die sich hier bewährt hat
 
 - **Formatieren mit der Flutter-Version aus `release.yml`.** Ein älteres

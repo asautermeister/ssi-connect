@@ -304,12 +304,12 @@ void main() {
   });
 
   group('SsiApiClient buddies', () {
-    /// The `logbook_buddies` entry SSI actually returned.
-    const andreas = {
+    /// Shape of a `logbook_buddies` entry from SSI, with invented values.
+    const antonia = {
       'id': 1000004,
       'master_id': 1000003,
       'buddy_master_id': 1000003,
-      'firstname': 'Andreas',
+      'firstname': 'Antonia',
       'lastname': 'Mustermeister',
       'dob': '1990-01-01',
       'email': 'someone@example.com',
@@ -325,14 +325,14 @@ void main() {
       final (client, _) = _clientAnswering(
         (_) => jsonEncode({
           'logbook_sites': [],
-          'logbook_buddies': [andreas],
+          'logbook_buddies': [antonia],
         }),
       );
 
       final buddy = (await client.loadLogbook(_session)).buddies.single;
 
       expect(buddy.memberId, '1000003');
-      expect(buddy.fullName, 'Andreas Mustermeister');
+      expect(buddy.fullName, 'Antonia Mustermeister');
       expect(buddy.email, 'someone@example.com');
     });
 
@@ -343,7 +343,7 @@ void main() {
       final (client, _) = _clientAnswering(
         (_) => jsonEncode({
           'logbook_sites': [],
-          'logbook_buddies': [andreas],
+          'logbook_buddies': [antonia],
         }),
       );
 
@@ -365,7 +365,7 @@ void main() {
         (_) => jsonEncode({
           'logbook_sites': [],
           'logbook_buddies': [
-            {...andreas, 'leader_nr': '   ', 'email': ''},
+            {...antonia, 'leader_nr': '   ', 'email': ''},
           ],
         }),
       );
@@ -377,7 +377,7 @@ void main() {
       expect(buddy.isProfessional, isFalse);
       expect(
         buddy.toPayload(),
-        'buddy;1000003;firstName:Andreas;'
+        'buddy;1000003;firstName:Antonia;'
         'lastName:Mustermeister',
       );
     });
@@ -387,7 +387,7 @@ void main() {
         (_) => jsonEncode({
           'logbook_sites': [],
           'logbook_buddies': [
-            {...andreas, 'leader_nr': '900001'},
+            {...antonia, 'leader_nr': '900001'},
           ],
         }),
       );
@@ -403,9 +403,9 @@ void main() {
         (_) => jsonEncode({
           'logbook_sites': [],
           'logbook_buddies': [
-            {...andreas, 'deleted': 1},
+            {...antonia, 'deleted': 1},
             {'firstname': 'Niemand'},
-            andreas,
+            antonia,
           ],
         }),
       );

@@ -163,12 +163,12 @@ void main() {
       await _pump(tester, [
         const SsiBuddyCode(
           memberId: '1000003',
-          firstName: 'Andreas',
+          firstName: 'Antonia',
           lastName: 'Mustermeister',
         ),
       ]);
 
-      await tester.tap(find.text('Andreas Mustermeister'));
+      await tester.tap(find.text('Antonia Mustermeister'));
       await tester.pumpAndSettle();
 
       final screen = tester.widget<QrDisplayScreen>(
@@ -178,7 +178,7 @@ void main() {
       // read it back.
       expect(
         screen.payload,
-        'buddy;1000003;firstName:Andreas;lastName:Mustermeister',
+        'buddy;1000003;firstName:Antonia;lastName:Mustermeister',
       );
       expect(find.text('SSI-Nr. 1000003'), findsOneWidget);
     });
@@ -251,14 +251,14 @@ void main() {
         tester,
         [const SsiBuddyCode(memberId: '99', firstName: 'Cem')],
         accounts: [
-          _account('Andreas', ssiMemberId: '1000003'),
+          _account('Antonia', ssiMemberId: '1000003'),
           // No SSI number: nothing to show as a code, so not listed.
           _account('Jonas'),
         ],
       );
 
       expect(find.text('Aus den Accounts'), findsOneWidget);
-      expect(find.text('Andreas'), findsOneWidget);
+      expect(find.text('Antonia'), findsOneWidget);
       expect(find.text('SSI-Nr. 1000003'), findsOneWidget);
       expect(find.text('Jonas'), findsNothing);
       // The scanned buddy keeps its own section.
@@ -270,10 +270,10 @@ void main() {
       await _pump(
         tester,
         const [],
-        accounts: [_account('Andreas', ssiMemberId: '1000003')],
+        accounts: [_account('Antonia', ssiMemberId: '1000003')],
       );
 
-      await tester.tap(find.text('Andreas'));
+      await tester.tap(find.text('Antonia'));
       await tester.pumpAndSettle();
 
       final screen = tester.widget<QrDisplayScreen>(
@@ -286,12 +286,12 @@ void main() {
       await _pump(
         tester,
         const [],
-        accounts: [_account('Andreas', ssiMemberId: '1000003')],
+        accounts: [_account('Antonia', ssiMemberId: '1000003')],
       );
 
       expect(find.text('GARMIN-ACCOUNT'), findsOneWidget);
 
-      await tester.tap(find.text('Andreas'));
+      await tester.tap(find.text('Antonia'));
       await tester.pumpAndSettle();
 
       // Its number belongs to the account screen; a delete here would be
@@ -305,8 +305,8 @@ void main() {
     ) async {
       await _pump(
         tester,
-        [const SsiBuddyCode(memberId: '1000003', firstName: 'Andreas')],
-        accounts: [_account('Andreas', ssiMemberId: '1000003')],
+        [const SsiBuddyCode(memberId: '1000003', firstName: 'Antonia')],
+        accounts: [_account('Antonia', ssiMemberId: '1000003')],
       );
 
       expect(find.text('SSI-Nr. 1000003'), findsOneWidget);
@@ -319,7 +319,7 @@ void main() {
       await _pump(
         tester,
         const [],
-        accounts: [_account('Andreas', ssiMemberId: '1000003')],
+        accounts: [_account('Antonia', ssiMemberId: '1000003')],
       );
       expect(find.text('Noch keine Buddies gespeichert'), findsNothing);
 

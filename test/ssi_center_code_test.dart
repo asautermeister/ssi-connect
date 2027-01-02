@@ -41,7 +41,7 @@ void main() {
 
     test('rejects payloads that are not centre codes', () {
       // A member code and a dive - same separator style, other markers.
-      expect(SsiCenterCode.tryParse('buddy;1000003;firstName:Andreas'), isNull);
+      expect(SsiCenterCode.tryParse('buddy;1000003;firstName:Antonia'), isNull);
       expect(SsiCenterCode.tryParse('dive;noid;dive_type:0'), isNull);
       expect(SsiCenterCode.tryParse('https://example.com'), isNull);
       expect(SsiCenterCode.tryParse('center'), isNull);
@@ -56,7 +56,7 @@ void main() {
 
     test('the two code types do not accept each other', () {
       const center = 'center;718019;name:Nero-Sport';
-      const buddy = 'buddy;1000003;firstName:Andreas';
+      const buddy = 'buddy;1000003;firstName:Antonia';
 
       expect(SsiBuddyCode.tryParse(center), isNull);
       expect(SsiCenterCode.tryParse(buddy), isNull);

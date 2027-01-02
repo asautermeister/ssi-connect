@@ -25,9 +25,9 @@ import 'package:ssi_connect/ui/theme/app_theme.dart';
 import 'support/exported_dives.dart';
 
 final _account = GarminAccount(
-  id: 'andreas',
+  id: 'antonia',
   email: 'a@example.com',
-  displayName: 'Andreas',
+  displayName: 'Antonia',
   session: const GarminSession(
     accessToken: 'a',
     refreshToken: 'r',

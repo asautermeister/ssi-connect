@@ -50,13 +50,13 @@ Dive _dive(String id, DateTime at) => Dive(
 void main() {
   group('RecentDivesController', () {
     test('merges accounts and sorts newest first', () async {
-      final andreas = _account('andreas');
+      final antonia = _account('antonia');
       final marie = _account('marie');
       final controller = _controller();
 
       await controller.load(
-        accounts: [andreas, marie],
-        fetch: (account, {start = 0}) async => account.id == 'andreas'
+        accounts: [antonia, marie],
+        fetch: (account, {start = 0}) async => account.id == 'antonia'
             ? [
                 _dive('a1', DateTime(2025, 11, 8, 8)),
                 _dive('a2', DateTime(2025, 11, 1, 8)),
@@ -65,10 +65,10 @@ void main() {
         notWithin: Duration.zero,
       );
 
-      final recent = controller.recent([andreas, marie]);
+      final recent = controller.recent([antonia, marie]);
       expect(recent.map((r) => r.dive.id), ['a1', 'm1', 'a2']);
       // Each dive knows whose it is, so the card can name the diver.
-      expect(recent.first.account.id, 'andreas');
+      expect(recent.first.account.id, 'antonia');
       expect(recent[1].account.id, 'marie');
     });
 

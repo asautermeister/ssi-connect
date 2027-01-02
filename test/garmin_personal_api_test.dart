@@ -173,8 +173,8 @@ void main() {
         (_) => (
           status: 200,
           body: jsonEncode({
-            'displayName': 'Andreas',
-            'userName': 'andreas@example.com',
+            'displayName': 'Antonia',
+            'userName': 'antonia@example.com',
           }),
           contentType: Headers.jsonContentType,
         ),
@@ -184,8 +184,8 @@ void main() {
         const GarminSession.personal(accessToken: 'tok', key: 'GCDC_a.b.c.d'),
       );
 
-      expect(profile.displayName, 'Andreas');
-      expect(profile.email, 'andreas@example.com');
+      expect(profile.displayName, 'Antonia');
+      expect(profile.email, 'antonia@example.com');
       expect(adapter.requests.single.headers['Authorization'], 'Bearer tok');
       expect(
         adapter.requests.single.uri.path,

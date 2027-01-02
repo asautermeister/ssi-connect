@@ -1,0 +1,59 @@
+name: Prüfung
+
+# Läuft bei jedem Pull Request: keine echten Daten, grüne Tests.
+# Die Regeln stehen in .gitleaks.toml, der Hintergrund in CLAUDE.md unter
+# "Keine echten Daten im Repository".
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Gleich halten mit release.yml.
+  FLUTTER_VERSION: '3.47.8'
+  GITLEAKS_VERSION: '8.30.1'
+  GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+
+jobs:
+  daten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks holen
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum -c
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+      - name: Aktueller Stand
+        run: '"$RUNNER_TEMP/gitleaks" dir . -c .gitleaks.toml --redact -v --no-banner'
+      # Auch was ein Commit hinzufügt und ein späterer wieder entfernt,
+      # bleibt in der Historie.
+      - name: Commits dieses Pull Requests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          "$RUNNER_TEMP/gitleaks" git . -c .gitleaks.toml --redact -v --no-banner
+          --log-opts="${BASE_SHA}..${HEAD_SHA}"
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

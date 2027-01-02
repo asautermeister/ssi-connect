@@ -39,7 +39,7 @@ void main() {
       await controller.loadFromStorage();
 
       await controller.save(
-        const SsiBuddyCode(memberId: '1000003', firstName: 'Andreas'),
+        const SsiBuddyCode(memberId: '1000003', firstName: 'Antonia'),
       );
 
       expect(controller.buddies.single.memberId, '1000003');
